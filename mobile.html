@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Vault 移动端 · 自动填充与密码</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'PingFang SC','SF Pro','SF Pro Text','Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--text-regular);background:#f0f0f0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow:hidden}
+
+/* === Mobile Frame === */
+.mobile-frame{width:393px;height:852px;margin:0 auto;position:relative;background:var(--fill-neutral-blank0);overflow:hidden;border-radius:0}
+@media(min-height:853px){.mobile-frame{margin-top:calc((100vh - 852px)/2);border-radius:40px;box-shadow:0 0 0 8px #1a1a1a,0 20px 60px rgba(0,0,0,.25)}}
+
+/* === Status Bar === */
+.status-bar{height:54px;background:var(--fill-neutral-blank0);display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;position:relative;z-index:50}
+.status-bar__time{font-size:15px;font-weight:600;font-family:'SF Pro Text',sans-serif;color:var(--text-primary)}
+.status-bar__icons{display:flex;align-items:center;gap:6px}
+.status-bar__icons svg{color:var(--text-primary)}
+
+/* === Navigation Bar === */
+.nav-bar{height:44px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--fill-neutral-blank0);border-bottom:0.5px solid var(--border-base);z-index:40}
+.nav-bar__back{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:flex-start;border:none;background:transparent;cursor:pointer;color:var(--text-primary)}
+.nav-bar__title{font-size:18px;font-weight:500;color:var(--text-primary);font-family:'PingFang SC',sans-serif}
+
+/* === Pages Container === */
+.pages{position:relative;width:100%;height:calc(100% - 54px);overflow:hidden}
+.page{position:absolute;inset:0;background:var(--fill-neutral-blank0);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .3s;will-change:transform,opacity}
+.page.hidden-right{transform:translateX(100%);opacity:0;pointer-events:none}
+.page.hidden-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.page.active{transform:translateX(0);opacity:1;pointer-events:auto}
+
+/* === Settings Page === */
+.settings-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:106px}
+.settings-scroll::-webkit-scrollbar{display:none}
+
+/* User Card */
+.user-card{display:flex;align-items:center;gap:16px;padding:16px 16px 24px}
+.user-card__avatar{width:60px;height:60px;border-radius:9999px;background:#5C6BC0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-card__avatar span{font-size:24px;font-weight:600;color:white}
+.user-card__info{flex:1;min-width:0}
+.user-card__name{display:flex;align-items:center;gap:6px}
+.user-card__name-text{font-size:20px;font-weight:600;color:#151619}
+.user-card__name-badge{display:flex;align-items:center}
+.user-card__email{font-size:14px;font-weight:600;color:#6A7282;margin-top:2px}
+
+/* Credits Card */
+.credits-card{margin:0 16px 16px;background:var(--fill-neutral-subtle);border-radius:16px;outline:0.5px solid var(--border-lighter);overflow:hidden;padding:14px}
+.credits-card__top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:14px;position:relative}
+.credits-card__top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:0.5px;background:var(--border-extra-light)}
+.credits-card__left{}
+.credits-card__label{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--text-regular);margin-bottom:4px}
+.credits-card__label svg{color:var(--text-placeholder)}
+.credits-card__value{display:flex;align-items:center;gap:6px}
+.credits-card__value svg{color:var(--text-primary)}
+.credits-card__number{font-size:26px;font-weight:500;color:var(--text-primary);font-family:'HarmonyOS Sans','PingFang SC',sans-serif}
+.credits-card__arrow{color:var(--text-placeholder)}
+.credits-card__buy{height:42px;padding:0 24px;background:var(--fill-neutral-black);color:var(--text-white);border:none;border-radius:10px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;transition:opacity .1s}
+.credits-card__buy:active{opacity:.7}
+.credits-card__rows{display:flex;flex-direction:column;gap:9px}
+.credits-card__row{display:flex;align-items:center;justify-content:space-between}
+.credits-card__row-label{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--text-secondary)}
+.credits-card__row-label svg{color:var(--text-placeholder)}
+.credits-card__row-value{font-size:15px;font-weight:500;color:var(--text-primary);font-family:'HarmonyOS Sans','PingFang SC',sans-serif}
+
+/* Settings Section */
+.settings-section{padding:0 16px;margin-bottom:8px}
+.settings-section__title{font-size:14px;font-weight:500;color:var(--text-placeholder);padding:0 12px;margin-bottom:4px}
+.settings-list{}
+.settings-item{display:flex;align-items:center;height:56px;padding:0 9px;border-radius:10px;cursor:pointer;transition:background .12s;position:relative}
+.settings-item:active{background:var(--interactive-default-hover)}
+.settings-item__icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);flex-shrink:0;margin-right:8px}
+.settings-item__label{flex:1;font-size:16px;font-weight:500;color:var(--text-primary)}
+.settings-item__value{font-size:14px;font-weight:600;color:var(--text-placeholder);margin-right:4px}
+.settings-item__arrow{color:var(--text-placeholder);display:flex;align-items:center}
+.settings-item__badge{width:8px;height:8px;border-radius:9999px;background:var(--fill-hue-base-red);flex-shrink:0;margin-left:6px}
+
+/* === Bottom Tab Bar === */
+.tab-bar{position:absolute;bottom:0;left:0;right:0;z-index:30;background:var(--fill-neutral-blank0);border-top:0.5px solid var(--border-light)}
+.tab-bar__inner{display:flex;align-items:flex-start;justify-content:space-around;height:74px;padding-top:8px}
+.tab-bar__item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:60px;transition:color .15s;-webkit-tap-highlight-color:transparent}
+.tab-bar__item svg,.tab-bar__item img{width:28px;height:28px}
+.tab-bar__item span{font-size:13px;font-weight:400;color:var(--text-regular)}
+.tab-bar__item.active span{font-size:14px;font-weight:700;color:var(--text-brand);font-family:'SF Pro',sans-serif}
+.tab-bar__item.active svg{color:var(--text-brand)}
+.tab-bar__home-indicator{height:32px;display:flex;align-items:center;justify-content:center}
+.tab-bar__home-indicator div{width:140px;height:5px;background:var(--text-primary);border-radius:100px}
+
+/* === Vault Page === */
+.vault-page{display:flex;flex-direction:column;overflow:hidden;background:#F7F5F2}
+.vault-page .status-bar{flex-shrink:0}
+.vault-page .nav-bar{border-bottom:none;background:var(--fill-neutral-blank0,white);flex-shrink:0}
+.vault-page .nav-bar__title{font-size:18px;font-weight:600}
+.vault-page__header{padding:0 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.vault-page__stats{font-size:13px;color:var(--text-placeholder)}
+.vault-page__add{height:32px;padding:0 14px;background:var(--fill-neutral-black);color:var(--text-white);border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;display:flex;align-items:center;gap:4px;cursor:pointer;outline:1px solid var(--fill-neutral-dark);transition:opacity .1s}
+.vault-page__add:active{opacity:.7}
+.vault-page__content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vault-page__content::-webkit-scrollbar{display:none}
+.vault-page .tab-bar{position:relative;flex-shrink:0}
+
+/* Mobile Vault Tabs — Pill Style */
+.m-vault-tabs{display:flex;align-items:center;justify-content:center;margin:0 16px;padding:14px 0 12px}
+.m-vault-tabs__track{display:flex;align-items:center;height:41px;padding:4px;background:rgba(120,120,128,.12);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border-radius:100px;position:relative;overflow:hidden}
+.m-vault-tab{flex:1;height:33px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;font-family:'SF Pro','PingFang SC',sans-serif;font-size:15px;font-weight:510;color:var(--text-secondary,rgba(40,32,29,.7));cursor:pointer;border-radius:100px;position:relative;z-index:1;transition:all .25s cubic-bezier(.4,0,.2,1);padding:0 16px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.m-vault-tab:active{opacity:.7}
+.m-vault-tab.active{color:var(--text-primary,#000);font-weight:590;background:white}
+
+/* Mobile Vault List */
+.m-vault-scroll{padding:0 16px 20px;display:flex;flex-direction:column;gap:8px}
+.m-vault-scroll::-webkit-scrollbar{display:none}
+.m-vault-item{display:flex;align-items:center;padding:12px 16px;gap:12px;position:relative;cursor:pointer;transition:background .12s}
+.m-vault-item:active{background:var(--interactive-default-hover)}
+.m-vault-item__icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.m-vault-item__icon--account{background:var(--fill-hue-faintest-brand);color:var(--fill-hue-base-brand)}
+.m-vault-item__icon--phone{background:var(--fill-hue-faintest-green);color:var(--fill-hue-base-green)}
+.m-vault-item__icon--id{background:var(--fill-hue-faintest-orange);color:var(--fill-hue-base-orange)}
+.m-vault-item__icon--email{background:var(--fill-hue-faintest-red);color:var(--fill-hue-base-red)}
+.m-vault-item__icon--other{background:var(--fill-neutral-base);color:var(--text-secondary)}
+.m-vault-item__info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.m-vault-item__name-row{display:flex;align-items:center;gap:6px}
+.m-vault-item__name-text{font-size:15px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;min-width:0}
+.m-vault-item__tag{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.m-vault-item__tag--account{background:var(--fill-hue-fainter-brand);color:var(--fill-hue-bold-brand)}
+.m-vault-item__tag--phone{background:var(--fill-hue-fainter-green);color:var(--fill-hue-bold-green)}
+.m-vault-item__tag--id{background:var(--fill-hue-fainter-orange);color:var(--fill-hue-bold-orange)}
+.m-vault-item__tag--email{background:var(--fill-hue-fainter-red);color:var(--fill-hue-bold-red)}
+.m-vault-item__tag--other{background:var(--fill-neutral-base);color:var(--text-secondary)}
+.m-vault-item__detail{font-size:13px;color:var(--text-tertiary,rgba(29,33,40,0.45));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:1.4}
+
+
+/* iOS Swipe Actions */
+.m-swipe-wrapper{position:relative;overflow:hidden;background:#fff;border-radius:12px}
+.m-swipe-content{display:flex;align-items:center;padding:14px 16px;gap:12px;position:relative;cursor:pointer;transition:transform .3s cubic-bezier(.25,.46,.45,.94);background:#fff;z-index:1}
+.m-swipe-content:active{background:var(--interactive-default-hover);border-radius:12px}
+.m-swipe-actions{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:12px;padding:0 12px;z-index:0}
+.m-swipe-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:9999px;border:none;cursor:pointer;color:white;transition:transform .15s,opacity .1s;flex-shrink:0;padding:0}
+.m-swipe-btn:active{opacity:.7;transform:scale(.9)}
+.m-swipe-btn--edit{background:#0175FF}
+.m-swipe-btn--delete{background:var(--fill-hue-base-red,#FA3E42)}
+.m-swipe-btn svg{width:18px;height:18px}
+
+/* Privacy Notice */
+.m-privacy-notice{display:flex;align-items:flex-start;gap:6px;padding:8px 16px 14px;color:#118C30}
+.m-notice-icon{width:14px;height:14px;flex-shrink:0;margin-top:1px}
+.m-privacy-notice span{font-size:12px;font-weight:500;color:#118C30;line-height:1.5}
+
+/* Vault Empty */
+.m-vault-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 24px;gap:12px}
+.m-vault-empty__icon{width:56px;height:56px;border-radius:9999px;background:var(--fill-neutral-base);display:flex;align-items:center;justify-content:center;color:var(--text-disabled)}
+.m-vault-empty__text{font-size:16px;font-weight:500;color:var(--text-secondary)}
+.m-vault-empty__hint{font-size:14px;color:var(--text-disabled)}
+
+
+/* === Bottom Sheet (Form) === */
+.sheet-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet-overlay.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;bottom:0;left:0;right:0;background:var(--fill-neutral-blank2);border-radius:20px 20px 0 0;z-index:101;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1),visibility 0s .35s;max-height:85%;display:flex;flex-direction:column;visibility:hidden}
+.sheet.show{transform:translateY(0);visibility:visible;transition:transform .35s cubic-bezier(.4,0,.2,1),visibility 0s 0s}
+.sheet__handle{display:flex;justify-content:center;padding:8px 0 4px}
+.sheet__handle div{width:36px;height:4px;border-radius:2px;background:var(--fill-neutral-bolder)}
+.sheet__header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 16px}
+.sheet__title{font-size:18px;font-weight:600;color:var(--text-primary)}
+.sheet__close{width:28px;height:28px;border:none;background:var(--fill-neutral-base);border-radius:9999px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary)}
+.sheet__close:active{opacity:.7}
+.sheet__body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+.sheet__body::-webkit-scrollbar{display:none}
+
+/* Mobile Type Selector — Linear Tab */
+.m-type-sel{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:20px;border-bottom:0.5px solid var(--border-extra-light)}
+.m-type-card{height:40px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;position:relative;padding:0;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.m-type-card:active{opacity:.7}
+.m-type-card__icon{display:none}
+.m-type-card__label{font-size:15px;font-weight:500;color:var(--text-secondary);transition:all .2s}
+.m-type-card.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--text-primary,#000);border-radius:1px}
+.m-type-card.active .m-type-card__label{color:var(--text-primary,#000);font-weight:600}
+
+/* Mobile Form Fields */
+.m-form-field{margin-bottom:16px}
+.m-form-field__label{font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:6px;display:block}
+.m-form-field__input{width:100%;height:44px;padding:0 14px;font-family:inherit;font-size:16px;color:var(--text-primary);background:var(--fill-neutral-blank0);border:1px solid var(--border-light);border-radius:10px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.m-form-field__input:focus{border-color:var(--fill-hue-base-brand);box-shadow:0 0 0 3px var(--shadow-hue-blue)}
+.m-form-field__input::placeholder{color:var(--text-placeholder)}
+.m-form-field__input--ta{height:88px;padding:12px 14px;resize:none;line-height:1.5}
+.m-form-field__pw-wrap{position:relative}
+.m-form-field__pw-wrap .m-form-field__input{padding-right:44px}
+.m-form-field__pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:transparent;cursor:pointer;color:var(--text-placeholder);display:flex;align-items:center;justify-content:center;border-radius:8px}
+.m-form-field__pw-toggle:active{background:var(--interactive-default-hover)}
+.m-form-field__select{width:100%;height:44px;padding:0 14px;font-family:inherit;font-size:16px;color:var(--text-primary);background:var(--fill-neutral-blank0);border:1px solid var(--border-light);border-radius:10px;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%2328201D' stroke-opacity='0.5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+
+/* Combo Input */
+.m-combo-wrap{position:relative}
+.m-combo-input{padding-right:40px!important}
+.m-combo-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:transparent;cursor:pointer;color:var(--text-placeholder);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.m-combo-arrow.open{transform:translateY(-50%) rotate(180deg)}
+.m-combo-dropdown{position:absolute;left:0;right:0;top:calc(100% + 4px);background:white;border:1px solid var(--border-light);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:10;overflow:hidden;display:none}
+.m-combo-dropdown.show{display:block}
+.m-combo-option{padding:12px 14px;font-size:15px;color:var(--text-primary);cursor:pointer;transition:background .12s}
+.m-combo-option:active,.m-combo-option:hover{background:var(--interactive-default-hover,rgba(29,33,40,.05))}
+.m-combo-option.hidden{display:none}
+.m-combo-option.selected{color:var(--fill-hue-base-brand);font-weight:500}
+.m-form-field__hint{font-size:12px;color:var(--text-red);display:flex;align-items:center;gap:4px;margin-top:6px;line-height:1.4}
+
+/* Sheet Footer */
+.sheet__footer{padding:12px 16px 32px;display:flex;gap:12px}
+#sheetForm:has(.mock-keyboard.show) .sheet__footer{padding-bottom:12px}
+.sheet__btn{flex:1;height:44px;border:none;border-radius:10px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .1s}
+.sheet__btn:active{opacity:.7}
+.sheet__btn--cancel{background:var(--fill-neutral-base);color:var(--text-regular)}
+.sheet__btn--save{background:var(--fill-neutral-black);color:var(--text-white);outline:1px solid var(--fill-neutral-dark)}
+
+/* Mock Keyboard */
+.mock-keyboard{max-height:0;overflow:hidden;transition:max-height .3s ease;flex-shrink:0}
+.mock-keyboard.show{max-height:280px}
+.mock-keyboard img{width:100%;display:block}
+
+/* === Detail Sheet === */
+.detail-sheet .sheet__body{padding:0}
+.detail-rows{padding:0 16px}
+.detail-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:0.5px solid var(--border-extra-light)}
+.detail-row:last-child{border-bottom:none}
+.detail-row__label{font-size:14px;color:var(--text-secondary)}
+.detail-row__value{font-size:15px;font-weight:500;color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.detail-row__copy{width:28px;height:28px;border:none;background:var(--fill-neutral-base);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary)}
+.detail-row__copy:active{background:var(--interactive-default-pressed)}
+.detail-actions{padding:16px;display:flex;gap:12px}
+.detail-actions .sheet__btn--edit{flex:1;background:var(--fill-neutral-black);color:var(--text-white);outline:1px solid var(--fill-neutral-dark)}
+.detail-actions .sheet__btn--delete{width:44px;flex-shrink:0;background:var(--fill-hue-faintest-red);color:var(--fill-hue-base-red)}
+
+/* === Delete Confirm Sheet === */
+.confirm-sheet .sheet__body{text-align:center;padding:8px 24px 0}
+.confirm-sheet__icon{width:48px;height:48px;margin:0 auto 12px;border-radius:9999px;background:var(--fill-hue-faintest-red);display:flex;align-items:center;justify-content:center;color:var(--fill-hue-base-red)}
+.confirm-sheet__title{font-size:17px;font-weight:600;color:var(--text-primary);margin-bottom:6px}
+.confirm-sheet__desc{font-size:14px;color:var(--text-secondary);line-height:1.5}
+
+/* === Toast === */
+.m-toast{position:absolute;top:80px;left:50%;transform:translateX(-50%) translateY(-16px);color:var(--text-regular,rgba(29,33,40,0.85));font-size:16px;font-weight:400;padding:0 12px;height:52px;border-radius:14px;z-index:500;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:'PingFang SC',sans-serif}
+.m-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.m-toast--success{background:var(--fill-hue-faintest-green,#EAFAEE);outline:1px solid var(--fill-hue-base-green,#2ba471)}
+.m-toast--error{background:var(--fill-hue-faintest-red,#fff0f0);outline:1px solid var(--fill-hue-base-red,#d54941)}
+.m-toast--info{background:var(--fill-hue-faintest-brand,#f2f3ff);outline:1px solid var(--fill-hue-base-brand,#0052d9)}
+.m-toast__icon{width:20px;height:20px;flex-shrink:0}
+.m-toast__text{flex:1;font-size:16px}
+.m-toast__close{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;cursor:pointer;border-radius:8px;flex-shrink:0;padding:0;margin-left:4px;color:var(--text-regular,rgba(29,33,40,0.85))}
+.m-toast__close:active{background:rgba(0,0,0,.05)}
+
+/* === History Page === */
+.history-page{display:flex;flex-direction:column;overflow:hidden;background:var(--fill-neutral-blank2,white)}
+.history-page .tab-bar{position:relative;flex-shrink:0}
+.history-header{padding:0;border-bottom:0.5px solid var(--border-light)}
+.history-nav{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 24px;height:54px;box-sizing:border-box}
+.history-nav__left{display:flex;align-items:center;gap:8px}
+.history-nav__logo{width:36px;height:36px;flex-shrink:0}
+.history-nav__title{font-size:17px;font-weight:590;color:var(--text-primary);font-family:'SF Pro','PingFang SC',sans-serif}
+.history-nav__right{display:flex;align-items:center;gap:4px}
+.history-nav__btn{width:36px;height:36px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-primary);border-radius:8px;-webkit-tap-highlight-color:transparent;padding:0}
+.history-nav__btn:active{background:var(--interactive-default-hover)}
+.history-nav__btn img{display:block}
+.history-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px;position:relative}
+.history-scroll::-webkit-scrollbar{display:none}
+.history-list{padding:0}
+.history-item{display:flex;align-items:center;height:64px;padding:0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.history-item:active{background:var(--fill-neutral-subtle,#FAF8F5)}
+.history-item__icon{width:44px;height:44px;border-radius:9999px;background:var(--fill-neutral-blank0,white);outline:0.5px solid var(--border-base,rgba(29,33,40,0.16));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.history-item__icon img{display:block}
+.history-item__title{flex:1;min-width:0;margin-left:16px;font-size:16px;font-weight:400;color:var(--text-regular,rgba(40,32,29,0.90));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'PingFang SC',sans-serif;border-bottom:0.5px solid var(--border-light,rgba(29,33,40,0.12));height:64px;line-height:64px}
+.history-item:last-child .history-item__title{border-bottom:none}
+.history-fab{position:sticky;bottom:16px;float:right;margin-right:16px;width:64px;height:64px;border-radius:9999px;background:var(--fill-neutral-black,black);box-shadow:0 4px 16px rgba(29,33,40,0.12);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;-webkit-tap-highlight-color:transparent}
+.history-fab:active{opacity:.85}
+.history-fab img{display:block}
+
+/* === Chat Page === */
+.chat-page{display:flex;flex-direction:column;overflow:hidden;background:#F7F5F2}
+.chat-page .nav-bar{border-bottom:0.5px solid var(--border-base)}
+.chat-nav{display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:55px}
+.chat-nav__left{display:flex;align-items:center;gap:6px;min-width:0}
+.chat-nav__right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.chat-nav__icon-btn{width:36px;height:36px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-primary);border-radius:8px;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.chat-nav__icon-btn:active{background:var(--interactive-default-hover)}
+.chat-nav__title{font-size:18px;font-weight:600;color:var(--text-primary);font-family:'PingFang SC',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-nav__edit-icon{flex-shrink:0;opacity:.5}
+.chat-nav__credits{display:flex;align-items:center;gap:4px;height:33px;padding:0 12px 0 9px;border-radius:9999px;outline:0.5px solid var(--border-dark,rgba(29,33,40,.2));flex-shrink:0}
+.chat-nav__credits-num{font-size:15px;font-weight:500;color:var(--text-primary);font-family:'PingFang SC',sans-serif}
+.chat-nav__credits-buy{font-size:15px;font-weight:500;color:var(--text-brand,#005AD9);cursor:pointer;margin-left:2px}
+.chat-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:16px}
+.chat-scroll::-webkit-scrollbar{display:none}
+
+/* Chat Messages */
+.m-msg{display:flex;gap:10px;margin-bottom:16px}
+.m-msg--user{flex-direction:row-reverse}
+.m-msg__avatar{width:32px;height:32px;border-radius:9999px;flex-shrink:0;overflow:hidden}
+.m-msg__avatar img{width:100%;height:100%;object-fit:cover}
+.m-msg__body{max-width:calc(100% - 52px);display:flex;flex-direction:column;gap:8px}
+.m-msg__bubble{padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5;word-wrap:break-word}
+.m-msg--user .m-msg__bubble{background:var(--fill-neutral-base);color:var(--text-primary);border-top-right-radius:4px}
+.m-msg--ai .m-msg__bubble{background:transparent;color:var(--text-primary);padding:6px 0;font-size:15px;line-height:1.6}
+
+/* Mobile Auth Card */
+.m-auth-card{background:white;border-radius:14px;border:1px solid var(--border-light);padding:16px;margin-top:4px}
+.m-auth-card__header{font-size:14px;font-weight:500;line-height:1.5;color:var(--text-primary);margin-bottom:16px}
+.m-auth-card__form{display:flex;flex-direction:column;gap:12px}
+.m-auth-input-group{display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--fill-neutral-blank0);border-radius:10px;border:1px solid var(--border-light);height:44px;position:relative;transition:border-color .2s}
+.m-auth-input-group:focus-within{border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary)}
+.m-auth-input-group .input-icon{width:18px;height:18px;flex-shrink:0}
+.m-auth-input-group input{flex:1;border:none;background:transparent;height:100%;font-size:15px;outline:none;font-family:inherit;color:var(--text-primary)}
+.m-auth-input-group input::placeholder{color:var(--text-placeholder)}
+.m-auth-combo-arrow{width:16px;height:16px;flex-shrink:0;transition:transform .2s;pointer-events:none}
+.m-auth-input-group.open .m-auth-combo-arrow{transform:rotate(180deg)}
+.m-auth-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--fill-neutral-blank0,white);border-radius:8px;box-shadow:0 3px 12px rgba(29,33,40,.12),0 1px 3px rgba(29,33,40,.10),0 0 0 1px rgba(29,33,40,.12);z-index:10;display:none;padding:6px}
+.m-auth-dropdown.show{display:block}
+.m-auth-option{display:flex;align-items:center;gap:12px;padding:12px;height:50px;border-radius:8px;cursor:pointer;transition:background .12s;overflow:hidden}
+.m-auth-option:active{background:rgba(29,33,40,.04)}
+.m-auth-option.selected{background:linear-gradient(90deg,rgba(245,245,245,.5) 0%,transparent 100%)}
+.m-auth-option__icon{width:24px;height:24px;border-radius:6px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.m-auth-option__icon img{width:24px;height:24px;object-fit:contain}
+.m-auth-option__info{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.m-auth-option__title{font-size:13px;font-weight:500;color:var(--text-primary);white-space:nowrap;flex-shrink:0}
+.m-auth-option__desc{font-size:13px;font-weight:400;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-auth-save{display:flex;align-items:center;gap:8px;padding-left:2px}
+.m-auth-save input[type="checkbox"]{width:16px;height:16px;accent-color:var(--text-primary)}
+.m-auth-save label{font-size:13px;color:var(--text-secondary)}
+.m-auth-buttons{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.m-auth-btn{width:100%;height:41px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--border-base);background:transparent;color:var(--text-secondary);font-family:inherit;transition:opacity .1s}
+.m-auth-btn:active{opacity:.7}
+.m-auth-btn--primary{background:var(--fill-neutral-black);color:var(--text-white);border-color:var(--fill-neutral-dark);order:-1}
+.m-auth-result{display:none;padding-top:4px}
+.m-auth-result.show{display:flex}
+.m-auth-result__icon{width:22px;height:22px;flex-shrink:0}
+.m-auth-result__text{font-size:14px;color:var(--text-secondary);display:flex;align-items:center;gap:4px}
+.m-auth-result__label{font-weight:500;color:var(--text-primary)}
+.m-auth-card.success .m-auth-card__form,.m-auth-card.denied .m-auth-card__form{display:none}
+.m-auth-card.success .m-auth-result,.m-auth-card.denied .m-auth-result{display:flex;align-items:center;gap:8px}
+
+/* AI Status */
+.m-ai-status{display:flex;align-items:center;gap:6px;margin-top:8px;color:#E56217;font-size:14px;font-weight:600}
+.m-ai-status img{width:18px;height:18px}
+
+/* Chat Input Bar */
+.m-chat-input-bar{flex-shrink:0;background:var(--fill-neutral-blank0);border-top:0.5px solid var(--border-light);padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:20}
+.chat-page .tab-bar{position:relative;flex-shrink:0}
+.m-chat-input{flex:1;height:40px;padding:0 14px;background:var(--fill-neutral-subtle);border:none;border-radius:20px;font-size:15px;font-family:inherit;color:var(--text-primary);outline:none}
+.m-chat-input::placeholder{color:var(--text-placeholder)}
+.m-chat-send{width:36px;height:36px;border-radius:9999px;background:var(--fill-neutral-black);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.m-chat-send:active{opacity:.7}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="m-toast m-toast--success" id="mToast"><svg class="m-toast__icon" id="mToastIcon" width="20" height="20" viewBox="0 0 20 20" fill="none"></svg><span class="m-toast__text" id="mToastText"></span><button class="m-toast__close" id="mToastClose" type="button"><img src="assets/CodeBubbyAssets/65_6299/2.svg" width="20" height="20" alt=""></button></div>
+
+<div class="mobile-frame" id="mobileFrame">
+  <!-- ===== Chat Page ===== -->
+  <div class="page chat-page active" id="pageChat">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-bar__time">19:27</span>
+      <div class="status-bar__icons">
+        <svg width="17" height="12" fill="none"><path d="M1 4.5c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.5" cy="8" r="2" fill="currentColor"/></svg>
+        <svg width="16" height="12" fill="none"><rect x="1" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".3"/><rect x="5" y="3" width="3" height="8" rx="0.5" fill="currentColor" opacity=".5"/><rect x="9" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".7"/><rect x="13" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="27" height="13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="2" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="17" height="9" rx="1" fill="currentColor"/><path d="M24 4.5v4a2 2 0 000-4z" fill="currentColor" opacity=".4"/></svg>
+      </div>
+    </div>
+    <!-- Nav Bar -->
+    <div class="nav-bar chat-nav" style="border-bottom:none">
+      <div class="chat-nav__left">
+        <button class="chat-nav__icon-btn" onclick="openHistoryPage()">
+          <img src="assets/CodeBubbyAssets/2256_6217/4.svg" width="22" height="22" alt="">
+        </button>
+        <span class="chat-nav__title">玫瑰花制作教程</span>
+        <img src="assets/CodeBubbyAssets/2256_6217/5.svg" width="16" height="16" alt="" class="chat-nav__edit-icon">
+      </div>
+      <div class="chat-nav__right">
+        <button class="chat-nav__icon-btn" onclick="/* refresh */">
+          <img src="assets/CodeBubbyAssets/2256_6217/6.svg" width="22" height="22" alt="">
+        </button>
+        <div class="chat-nav__credits">
+          <img src="assets/CodeBubbyAssets/2256_6217/7.svg" width="16" height="16" alt="">
+          <span class="chat-nav__credits-num">1992</span>
+          <span class="chat-nav__credits-buy">购买</span>
+        </div>
+      </div>
+    </div>
+    <!-- Chat Content -->
+    <div class="chat-scroll" id="chatScroll">
+      <!-- User Message -->
+      <div class="m-msg m-msg--user">
+        <div class="m-msg__avatar"><img src="assets/CodeBubbyAssets/1_6677/7.svg" alt=""></div>
+        <div class="m-msg__body">
+          <div class="m-msg__bubble">帮我美化这个 PPT</div>
+        </div>
+      </div>
+      <!-- AI Message -->
+      <div class="m-msg m-msg--ai">
+        <div class="m-msg__avatar" style="background:#5C6BC0;display:flex;align-items:center;justify-content:center"><span style="color:white;font-size:14px;font-weight:600">T</span></div>
+        <div class="m-msg__body">
+          <div class="m-msg__bubble">收到！我将为您美化这份 PPT，保持内容不变，并采用现代简约且富有科技感的风格进行排版优化。我先查看一下文件内容。</div>
+          <!-- Auth Card -->
+          <div class="m-auth-card" id="mAuthCard">
+            <div class="m-auth-card__header">任务暂停：检测到页面存在密码输入框。为了保护您的隐私，我需要您的授权才能继续。</div>
+            <div class="m-auth-card__form" id="mAuthForm">
+              <div class="m-auth-input-group" id="mAuthAccountGroup">
+                <img src="assets/CodeBubbyAssets/1_6297/24.svg" alt="" class="input-icon">
+                <input type="text" placeholder="请输入登陆账号" id="mAuthAccount" autocomplete="off">
+                <img src="assets/CodeBubbyAssets/1_6557/2.svg" alt="" class="m-auth-combo-arrow" id="mAuthArrow">
+                <div class="m-auth-dropdown" id="mAuthDropdown"></div>
+              </div>
+              <div class="m-auth-input-group">
+                <input type="password" placeholder="请输入登陆密码" id="mAuthPassword">
+              </div>
+              <div class="m-auth-save" id="mAuthSave" style="display:none">
+                <input type="checkbox" id="mSaveLocal" checked>
+                <label for="mSaveLocal">加密保存至本地电脑</label>
+              </div>
+              <div class="m-auth-buttons">
+                <button class="m-auth-btn" id="mAuthCancel">取消</button>
+                <button class="m-auth-btn" id="mAuthAlways">始终允许</button>
+                <button class="m-auth-btn m-auth-btn--primary" id="mAuthLogin">授权登陆（176秒）</button>
+              </div>
+            </div>
+            <div class="m-auth-result" id="mAuthResult">
+              <img src="assets/CodeBubbyAssets/72_11712/1.svg" alt="" class="m-auth-result__icon" id="mResultIcon">
+              <div class="m-auth-result__text"><span class="m-auth-result__label" id="mResultLabel">已允许：</span><span id="mResultDesc">您已允许此授权登录。</span></div>
+            </div>
+          </div>
+          <!-- AI Status -->
+          <div class="m-ai-status" id="mAiStatus">
+            <img src="assets/CodeBubbyAssets/1_6297/26.svg" alt="">
+            <span>ToClaw 将在你回复后继续工作</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chat Input -->
+    <div class="m-chat-input-bar">
+      <input type="text" class="m-chat-input" placeholder="输入消息...">
+      <button class="m-chat-send"><svg width="18" height="18" fill="none"><path d="M3 9l12-6-6 12-2-4-4-2z" fill="white"/></svg></button>
+    </div>
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-bar__inner">
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/1.svg" width="28" height="28" alt="">
+          <span>设备列表</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/2.svg" width="28" height="28" alt="">
+          <span>远程连接</span>
+        </div>
+        <div class="tab-bar__item active">
+          <img src="assets/CodeBubbyAssets/2380_17486/3.svg" width="28" height="28" alt="">
+          <span>ToClaw AI</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/4.svg" width="28" height="28" alt="">
+          <span>应用中心</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/5.svg" width="28" height="28" alt="">
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="tab-bar__home-indicator"><div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== History Page ===== -->
+  <div class="page history-page hidden-right" id="pageHistory">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-bar__time">9:41</span>
+      <div class="status-bar__icons">
+        <img src="assets/CodeBubbyAssets/2513_24818/3.svg" width="17" height="12" alt="">
+        <img src="assets/CodeBubbyAssets/2513_24818/2.svg" width="16" height="12" alt="">
+        <img src="assets/CodeBubbyAssets/2513_24818/1.svg" width="27" height="13" alt="">
+      </div>
+    </div>
+    <!-- Nav Bar -->
+    <div class="history-header">
+      <div class="history-nav">
+        <div class="history-nav__left">
+          <img src="assets/CodeBubbyAssets/2513_24818/4.svg" class="history-nav__logo" alt="ToClaw">
+          <span class="history-nav__title">ToClaw</span>
+        </div>
+        <div class="history-nav__right">
+          <button class="history-nav__btn"><img src="assets/CodeBubbyAssets/2513_24818/10.svg" width="26" height="26" alt="搜索"></button>
+          <button class="history-nav__btn"><img src="assets/CodeBubbyAssets/2513_24818/11.svg" width="26" height="26" alt="消息"></button>
+          <button class="history-nav__btn" onclick="openSettingsPage()"><img src="assets/CodeBubbyAssets/2513_24818/12.svg" width="26" height="26" alt="设置"></button>
+        </div>
+      </div>
+    </div>
+    <!-- History List -->
+    <div class="history-scroll">
+      <div class="history-list">
+        <div class="history-item" onclick="goBackToChat()">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">玫瑰花制作教程</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">Python 数据分析代码</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">产品需求文档撰写</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">React 组件优化</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">年度报告 PPT 大纲</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">英语学习计划</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">帮我美化这份 PPT 保持内容不变</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">前端性能优化方案整理</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">周报模板生成</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">帮我登录淘宝后台查看本月销量数据</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">会议纪要整理与总结</div>
+        </div>
+        <div class="history-item">
+          <div class="history-item__icon"><img src="assets/CodeBubbyAssets/2513_24818/24.svg" width="20" height="20" alt=""></div>
+          <div class="history-item__title">接口文档自动生成工具调研</div>
+        </div>
+      </div>
+      <!-- FAB New Chat -->
+      <div class="history-fab" onclick="goBackToChat()">
+        <img src="assets/CodeBubbyAssets/2513_24818/30.svg" width="26" height="26" alt="新建对话">
+      </div>
+    </div>
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-bar__inner">
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/1.svg" width="28" height="28" alt="">
+          <span>设备列表</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/2.svg" width="28" height="28" alt="">
+          <span>远程连接</span>
+        </div>
+        <div class="tab-bar__item active">
+          <img src="assets/CodeBubbyAssets/2380_17486/3.svg" width="28" height="28" alt="">
+          <span>ToClaw AI</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/4.svg" width="28" height="28" alt="">
+          <span>应用中心</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/5.svg" width="28" height="28" alt="">
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="tab-bar__home-indicator"><div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== Settings Page ===== -->
+  <div class="page hidden-right" id="pageSettings">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-bar__time">19:27</span>
+      <div class="status-bar__icons">
+        <svg width="17" height="12" fill="none"><path d="M1 4.5c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.5" cy="8" r="2" fill="currentColor"/></svg>
+        <svg width="16" height="12" fill="none"><rect x="1" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".3"/><rect x="5" y="3" width="3" height="8" rx="0.5" fill="currentColor" opacity=".5"/><rect x="9" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".7"/><rect x="13" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="27" height="13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="2" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="17" height="9" rx="1" fill="currentColor"/><path d="M24 4.5v4a2 2 0 000-4z" fill="currentColor" opacity=".4"/></svg>
+      </div>
+    </div>
+    <!-- Nav Bar -->
+    <div class="nav-bar">
+      <button class="nav-bar__back" onclick="goBackToHistory()">
+        <img src="assets/CodeBubbyAssets/2104_5416/4.svg" width="28" height="28" alt="">
+      </button>
+      <span class="nav-bar__title">ToClaw 设置</span>
+    </div>
+    <div class="settings-scroll">
+      <!-- User Card -->
+      <div class="user-card">
+        <div class="user-card__avatar"><span>J</span></div>
+        <div class="user-card__info">
+          <div class="user-card__name">
+            <span class="user-card__name-text">Jeremy You</span>
+            <span class="user-card__name-badge"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="#5C6BC0"/><path d="M5 8l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="user-card__email">jeremy@example.com</div>
+        </div>
+      </div>
+
+      <!-- Credits Card -->
+      <div class="credits-card">
+        <div class="credits-card__top">
+          <div class="credits-card__left">
+            <div class="credits-card__label">当前总积分 <svg width="16" height="16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5.5v3m0 2v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+            <div class="credits-card__value">
+              <svg width="22" height="22" fill="none"><circle cx="11" cy="11" r="8" fill="#FFD700" opacity=".3"/><circle cx="11" cy="11" r="5" fill="#FFD700"/><path d="M9 11l1.5 1.5L13 9.5" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="credits-card__number">3124</span>
+              <span class="credits-card__arrow"><svg width="16" height="16" fill="none"><path d="M6 4l5 4-5 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+          </div>
+          <button class="credits-card__buy">购买积分</button>
+        </div>
+        <div class="credits-card__rows">
+          <div class="credits-card__row"><span class="credits-card__row-label">每日积分 <svg width="16" height="16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5.5v3m0 2v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="credits-card__row-value">400</span></div>
+          <div class="credits-card__row"><span class="credits-card__row-label">活动积分</span><span class="credits-card__row-value">600</span></div>
+          <div class="credits-card__row"><span class="credits-card__row-label">购买积分</span><span class="credits-card__row-value">2000</span></div>
+        </div>
+      </div>
+
+      <!-- Settings List -->
+      <div class="settings-section">
+        <div class="settings-section__title">设置</div>
+        <div class="settings-list">
+          <div class="settings-item" id="settingsBasic">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><path d="M11 3v2m0 12v2M3 11h2m12 0h2m-2.1-5.9l-1.4 1.4M6.5 14.1l-1.4 1.4m0-9l1.4 1.4m9.2 7.2l1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="11" r="3" stroke="currentColor" stroke-width="1.5"/></svg></span>
+            <span class="settings-item__label">基础设置</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsSchedule">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 7v4.5l3 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="settings-item__label">定时任务</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsMemory">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><path d="M11 3C6.6 3 3 6.6 3 11s3.6 8 8 8 8-3.6 8-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7v4l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="3" fill="var(--fill-hue-base-brand)" stroke="var(--fill-neutral-blank0)" stroke-width="1.5"/></svg></span>
+            <span class="settings-item__label">记忆与个性</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsVault" onclick="openVaultPage()">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><rect x="4" y="10" width="14" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 10V7a4 4 0 118 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="14" r="1.5" fill="currentColor"/></svg></span>
+            <span class="settings-item__label">自动填充与密码</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsGuide">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><path d="M4 17V5a2 2 0 012-2h10a2 2 0 012 2v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 17a2 2 0 012-2h12v4H6a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.5"/><path d="M8 7h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="settings-item__label">新手指南</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsIM">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><rect x="3" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9h4m-4 3h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="6" r="3" fill="var(--fill-hue-base-green)" stroke="var(--fill-neutral-blank0)" stroke-width="1.5"/></svg></span>
+            <span class="settings-item__label">IM机器人接入</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsLang">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.5"/><ellipse cx="11" cy="11" rx="3" ry="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 8.5h14M4 13.5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="settings-item__label">语言 / Language</span>
+            <span class="settings-item__value">中文 (简体)</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="settings-item" id="settingsAbout">
+            <span class="settings-item__icon"><svg width="22" height="22" fill="none"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 10v4m0-6.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="settings-item__label">ToClaw AI 说明</span>
+            <span class="settings-item__arrow"><svg width="20" height="20" fill="none"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-bar__inner">
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/1.svg" width="28" height="28" alt="">
+          <span>设备列表</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/2.svg" width="28" height="28" alt="">
+          <span>远程连接</span>
+        </div>
+        <div class="tab-bar__item active">
+          <img src="assets/CodeBubbyAssets/2380_17486/3.svg" width="28" height="28" alt="">
+          <span>ToClaw AI</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/4.svg" width="28" height="28" alt="">
+          <span>应用中心</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/5.svg" width="28" height="28" alt="">
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="tab-bar__home-indicator"><div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== Vault Page ===== -->
+  <div class="page vault-page hidden-right" id="pageVault">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-bar__time">19:27</span>
+      <div class="status-bar__icons">
+        <svg width="17" height="12" fill="none"><path d="M1 4.5c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.5" cy="8" r="2" fill="currentColor"/></svg>
+        <svg width="16" height="12" fill="none"><rect x="1" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".3"/><rect x="5" y="3" width="3" height="8" rx="0.5" fill="currentColor" opacity=".5"/><rect x="9" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity=".7"/><rect x="13" y="0" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
+        <svg width="27" height="13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="2" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="17" height="9" rx="1" fill="currentColor"/><path d="M24 4.5v4a2 2 0 000-4z" fill="currentColor" opacity=".4"/></svg>
+      </div>
+    </div>
+    <!-- Nav Bar -->
+    <div class="nav-bar">
+      <button class="nav-bar__back" onclick="goBackToSettings()">
+        <svg width="24" height="24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="nav-bar__title">自动填充与密码</span>
+    </div>
+    <!-- Scrollable Content -->
+    <div class="vault-page__content">
+    <!-- Tabs -->
+    <div class="m-vault-tabs" id="mVaultTabs">
+      <div class="m-vault-tabs__track">
+        <button class="m-vault-tab active" data-filter="all">全部</button>
+        <button class="m-vault-tab" data-filter="account">账号密码</button>
+        <button class="m-vault-tab" data-filter="info">手机/邮箱/身份证</button>
+      </div>
+    </div>
+    <!-- Privacy Notice -->
+    <div class="m-privacy-notice">
+      <img src="assets/CodeBubbyAssets/1_6628/1.svg" alt="" class="m-notice-icon">
+      <span>ToClaw本地隐私保护原则，您的所有敏感信息均存储在本地设备，采用硬件级加密技术，不会上传至云端或任何服务器。</span>
+    </div>
+    <!-- Header -->
+    <div class="vault-page__header">
+      <span class="vault-page__stats" id="mVaultStats">已保存0条信息，本地硬件级加密储存</span>
+      <button class="vault-page__add" onclick="openMobileAdd()"><svg width="14" height="14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>添加</button>
+    </div>
+    <!-- List -->
+    <div class="m-vault-scroll" id="mVaultList"></div>
+    </div>
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-bar__inner">
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/1.svg" width="28" height="28" alt="">
+          <span>设备列表</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/2.svg" width="28" height="28" alt="">
+          <span>远程连接</span>
+        </div>
+        <div class="tab-bar__item active">
+          <img src="assets/CodeBubbyAssets/2380_17486/3.svg" width="28" height="28" alt="">
+          <span>ToClaw AI</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/4.svg" width="28" height="28" alt="">
+          <span>应用中心</span>
+        </div>
+        <div class="tab-bar__item">
+          <img src="assets/CodeBubbyAssets/2380_17486/5.svg" width="28" height="28" alt="">
+          <span>我的</span>
+        </div>
+      </div>
+      <div class="tab-bar__home-indicator"><div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== Sheet: Add/Edit Form ===== -->
+  <div class="sheet-overlay" id="sheetFormOverlay" onclick="closeFormSheet()"></div>
+  <div class="sheet" id="sheetForm">
+    <div class="sheet__handle"><div></div></div>
+    <div class="sheet__header">
+      <span class="sheet__title" id="mFormTitle">添加自动填充与密码</span>
+      <button class="sheet__close" onclick="closeFormSheet()"><svg width="14" height="14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="sheet__body">
+      <!-- Type selector (only in add mode) -->
+      <div class="m-type-sel" id="mTypeSel">
+        <div class="m-type-card active" data-type="account" onclick="selMobileType('account')">
+          <div class="m-type-card__icon"><svg width="20" height="20" fill="none"><rect x="3" y="9" width="14" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 9V6a4 4 0 118 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="13" r="1.5" fill="currentColor"/></svg></div>
+          <span class="m-type-card__label">账号密码</span>
+        </div>
+        <div class="m-type-card" data-type="info" onclick="selMobileType('info')">
+          <div class="m-type-card__icon"><svg width="20" height="20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h6M7 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+          <span class="m-type-card__label">单条信息</span>
+        </div>
+      </div>
+      <!-- Account fields -->
+      <div id="mAccountFields">
+        <div class="m-form-field"><label class="m-form-field__label">平台名称</label><input type="text" class="m-form-field__input" id="mFName" placeholder="如：小红书、淘宝"></div>
+        <div class="m-form-field"><label class="m-form-field__label">登录账号</label><input type="text" class="m-form-field__input" id="mFUser" placeholder="请输入登录账号"></div>
+        <div class="m-form-field">
+          <label class="m-form-field__label">登录密码</label>
+          <div class="m-form-field__pw-wrap">
+            <input type="password" class="m-form-field__input" id="mFPass" placeholder="请输入登录密码">
+            <button class="m-form-field__pw-toggle" type="button" id="mBtnTogglePw" onclick="toggleMobilePw()"><svg width="20" height="20" fill="none"><path d="M2.5 10s3-6 7.5-6 7.5 6 7.5 6-3 6-7.5 6S2.5 10 2.5 10z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          </div>
+          <div class="m-form-field__hint hidden" id="mPwHint"><svg width="14" height="14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M7 4v3m0 2.5v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>密码已隐藏，输入新密码可覆盖。</div>
+        </div>
+      </div>
+      <!-- Info fields -->
+      <div id="mInfoFields" class="hidden">
+        <div class="m-form-field">
+          <label class="m-form-field__label">信息类型</label>
+          <div class="m-combo-wrap" id="mComboWrap">
+            <input type="text" class="m-form-field__input m-combo-input" id="mFInfoType" placeholder="输入或选择信息类型" autocomplete="off">
+            <button class="m-combo-arrow" id="mComboArrow" type="button"><svg width="12" height="7" viewBox="0 0 12 7" fill="none"><path d="M1 1L6 6L11 1" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="m-combo-dropdown" id="mComboDropdown">
+              <div class="m-combo-option" data-value="phone">手机号</div>
+              <div class="m-combo-option" data-value="id">身份证</div>
+              <div class="m-combo-option" data-value="email">邮箱</div>
+              <div class="m-combo-option" data-value="other">其他</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-form-field"><label class="m-form-field__label">标签名称</label><input type="text" class="m-form-field__input" id="mFInfoName" placeholder="如：个人手机号"></div>
+        <div class="m-form-field"><label class="m-form-field__label">信息内容</label><input type="text" class="m-form-field__input" id="mFInfoContent" placeholder="请输入具体内容"></div>
+      </div>
+    </div>
+    <div class="sheet__footer">
+      <button class="sheet__btn sheet__btn--cancel" onclick="closeFormSheet()">取消</button>
+      <button class="sheet__btn sheet__btn--save" onclick="saveMobileForm()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="6" width="12" height="7" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 6V4.5a3.5 3.5 0 117 0V6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>加密保存</button>
+    </div>
+    <!-- 模拟键盘 -->
+    <div class="mock-keyboard" id="mockKeyboard">
+      <img src="assets/CodeBubbyAssets/30627_62658/1.png" alt="keyboard" draggable="false">
+    </div>
+  </div>
+
+
+
+  <!-- ===== Sheet: Delete Confirm ===== -->
+  <div class="sheet-overlay" id="sheetDelOverlay" onclick="closeDelSheet()"></div>
+  <div class="sheet confirm-sheet" id="sheetDel" style="max-height:300px">
+    <div class="sheet__handle"><div></div></div>
+    <div class="sheet__body">
+      <div class="confirm-sheet__icon"><svg width="22" height="22" fill="none"><path d="M4 5.5h14M7 5.5V4a1.5 1.5 0 011.5-1.5h5A1.5 1.5 0 0115 4v1.5m2 0v11a2 2 0 01-2 2H7a2 2 0 01-2-2v-11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="confirm-sheet__title">确认删除</div>
+      <div class="confirm-sheet__desc">此操作不可恢复，确定要删除这条信息吗？</div>
+    </div>
+    <div class="sheet__footer">
+      <button class="sheet__btn sheet__btn--cancel" onclick="closeDelSheet()">取消</button>
+      <button class="sheet__btn" style="background:var(--fill-hue-base-red);color:white" onclick="confirmMobileDel()">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== Data ====================
+let mVault = [
+  { id: '1', type: 'account', name: '微信', username: 'zzz1234556', password: 'password123', createdAt: Date.now() - 432e6 },
+  { id: '2', type: 'account', name: 'QQ', username: '12345678@qq.com', password: 'user8888', createdAt: Date.now() - 346e6 },
+  { id: '3', type: 'account', name: '微信', username: 'zzz1234556', password: 'discord_pass', createdAt: Date.now() - 259e6 },
+  { id: '4', type: 'account', name: '微博', username: '一个简单的项目', password: 'weibo_pass', createdAt: Date.now() - 173e6 },
+  { id: '5', type: 'account', name: 'Discard', username: '12345678@gmail', password: 'admin_secure', createdAt: Date.now() - 86e6 },
+  { id: '6', type: 'info', infoType: 'phone', name: '个人手机号', content: '138 8888 6789', createdAt: Date.now() - 60e6 },
+  { id: '7', type: 'info', infoType: 'email', name: '工作邮箱', content: 'jeremy@company.com', createdAt: Date.now() - 30e6 },
+  { id: '8', type: 'info', infoType: 'id', name: '身份证号', content: '110101********1234', createdAt: Date.now() },
+];
+let mFilter = 'all', mFormMode = 'add', mFormType = 'account', mEditId = null, mDelId = null, mNid = 100;
+
+const $ = s => document.getElementById(s);
+
+// ==================== Page Navigation ====================
+function openHistoryPage() {
+  $('pageChat').className = 'page chat-page hidden-right';
+  $('pageHistory').className = 'page history-page active';
+}
+function goBackToChat() {
+  $('pageChat').className = 'page chat-page active';
+  $('pageHistory').className = 'page history-page hidden-left';
+  $('pageSettings').className = 'page hidden-right';
+  $('pageVault').className = 'page vault-page hidden-right';
+}
+function openSettingsPage() {
+  $('pageHistory').className = 'page history-page hidden-left';
+  $('pageSettings').className = 'page active';
+}
+function goBackToHistory() {
+  $('pageHistory').className = 'page history-page active';
+  $('pageSettings').className = 'page hidden-right';
+}
+function openVaultPage() {
+  $('pageSettings').className = 'page hidden-left';
+  $('pageVault').className = 'page vault-page active';
+  renderMobileList();
+}
+function goBackToSettings() {
+  $('pageSettings').className = 'page active';
+  $('pageVault').className = 'page vault-page hidden-right';
+}
+
+// ==================== Vault Tabs ====================
+$('mVaultTabs').onclick = e => {
+  const t = e.target.closest('.m-vault-tab');
+  if (!t) return;
+  $('mVaultTabs').querySelectorAll('.m-vault-tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  mFilter = t.dataset.filter;
+  renderMobileList();
+};
+
+// ==================== Icons & Labels ====================
+const mPlatformLogos = {
+  '微信': 'assets/logos/weixin.svg', '微博': 'assets/logos/weibo.svg',
+  '飞书': 'assets/logos/feishu.svg', '淘宝': 'assets/logos/taobao.png',
+  'QQ': 'assets/logos/qq.png', '钉钉': 'assets/logos/dingtalk.png',
+  '抖音': 'assets/logos/douyin.png', '百度': 'assets/logos/baidu.png',
+  '哔哩哔哩': 'assets/logos/bilibili.png', 'B站': 'assets/logos/bilibili.png',
+  'Discord': 'assets/CodeBubbyAssets/252_222/1.svg', 'Discard': 'assets/CodeBubbyAssets/252_222/1.svg', 'GitHub': 'assets/logos/github.png',
+  'Google': 'assets/logos/google.png', 'Facebook': 'assets/logos/facebook.png',
+  'Instagram': 'assets/logos/instagram.png', 'Twitter': 'assets/logos/twitter.png',
+  'LinkedIn': 'assets/logos/linkedin.png', 'Slack': 'assets/logos/slack.png',
+  'Notion': 'assets/logos/notion.png', 'Telegram': 'assets/logos/telegram.png',
+  'WhatsApp': 'assets/logos/whatsapp.png', 'Zoom': 'assets/logos/zoom.png',
+  'Steam': 'assets/logos/steam.png', 'Spotify': 'assets/logos/spotify.png',
+  'Netflix': 'assets/logos/netflix.png', 'YouTube': 'assets/logos/youtube.png',
+  '京东': 'assets/logos/jd.png', '拼多多': 'assets/logos/pinduoduo.png',
+  '美团': 'assets/logos/meituan.png', '饿了么': 'assets/logos/eleme.png',
+  '支付宝': 'assets/logos/alipay.png', '天猫': 'assets/logos/tmall.png',
+  '闲鱼': 'assets/logos/xianyu.png', '知乎': 'assets/logos/zhihu.png',
+  '快手': 'assets/logos/kuaishou.png',   '小米': 'assets/logos/xiaomi.png',
+  '华为': 'assets/logos/huawei.png', 'Apple': 'assets/logos/apple.png',
+  'Microsoft': 'assets/logos/microsoft.png', 'GitLab': 'assets/logos/gitlab.png',
+};
+const mInfoTypeIcons = {
+  phone: { icon: 'assets/CodeBubbyAssets/65_5776/4.svg', bg: '#F2F9FF' },
+  email: { icon: 'assets/CodeBubbyAssets/65_5776/2.svg', bg: '#FFFDF5' },
+  id:    { icon: 'assets/CodeBubbyAssets/65_5776/3.svg', bg: '#FFFBF5' },
+  other: { icon: 'assets/CodeBubbyAssets/65_5776/1.svg', bg: '#EAFAEE' },
+};
+const mTagLabels = { account: '账号密码', phone: '手机号', id: '身份证', email: '邮箱', other: '其他' };
+
+function getStableBgColor(name) {
+  const colors = ['#E8EAF6','#E3F2FD','#E0F2F1','#FFF3E0','#FCE4EC','#F3E5F5','#E8F5E9','#FFF8E1'];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return colors[Math.abs(hash) % colors.length];
+}
+
+function getMobileAvatar(item) {
+  if (item.type === 'account') {
+    const logo = mPlatformLogos[item.name];
+    if (logo) {
+      return `<div class="m-vault-item__icon" style="background:transparent;border-radius:8px;overflow:hidden"><img src="${logo}" style="width:100%;height:100%;object-fit:contain;border-radius:8px"></div>`;
+    }
+    const bg = getStableBgColor(item.name);
+    const initial = item.name.charAt(0).toUpperCase();
+    return `<div class="m-vault-item__icon" style="background:${bg};border-radius:8px"><span style="font-size:18px;font-weight:600;color:rgba(29,33,40,0.85)">${initial}</span></div>`;
+  } else {
+    const ic = mInfoTypeIcons[item.infoType] || mInfoTypeIcons.other;
+    return `<div class="m-vault-item__icon" style="background:${ic.bg};border-radius:8px"><img src="${ic.icon}" style="width:28px;height:28px;object-fit:contain"></div>`;
+  }
+}
+
+// ==================== Render List ====================
+function renderMobileList() {
+  let items = [...mVault].sort((a, b) => b.createdAt - a.createdAt);
+  if (mFilter === 'account') items = items.filter(i => i.type === 'account');
+  else if (mFilter === 'info') items = items.filter(i => i.type === 'info');
+
+  $('mVaultStats').textContent = `已保存${mVault.length}条信息，本地硬件级加密储存`;
+  activeSwipeEl = null;
+
+  if (!items.length) {
+    $('mVaultList').innerHTML = `<div class="m-vault-empty">
+      <div class="m-vault-empty__icon"><svg width="24" height="24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 10V7a5 5 0 0110 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <span class="m-vault-empty__text">暂无保存的信息</span>
+      <span class="m-vault-empty__hint">点击右上角「添加」开始管理</span>
+    </div>`;
+    return;
+  }
+
+  $('mVaultList').innerHTML = items.map(i => {
+    const ic = i.type === 'account' ? 'account' : (i.infoType || 'other');
+    const detail = i.type === 'account' ? i.username : i.content;
+    const avatar = getMobileAvatar(i);
+    return `<div class="m-swipe-wrapper" data-id="${i.id}">
+      <div class="m-swipe-content">
+        ${avatar}
+        <div class="m-vault-item__info">
+          <div class="m-vault-item__name-row">
+            <span class="m-vault-item__name-text">${i.name}</span>
+            <span class="m-vault-item__tag m-vault-item__tag--${ic}">${mTagLabels[ic] || '其他'}</span>
+          </div>
+          <span class="m-vault-item__detail">${detail}</span>
+        </div>
+      </div>
+      <div class="m-swipe-actions">
+        <button class="m-swipe-btn m-swipe-btn--edit" onclick="swipeEdit('${i.id}')"><svg fill="none" viewBox="0 0 18 18"><path d="M12.7 2.3l3 3L6.2 14.8H3.2v-3L12.7 2.3z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="m-swipe-btn m-swipe-btn--delete" onclick="swipeDelete('${i.id}')"><svg fill="none" viewBox="0 0 18 18"><path d="M3.5 5h11M6.5 5V3.75A1.25 1.25 0 017.75 2.5h2.5a1.25 1.25 0 011.25 1.25V5m1.5 0v8.25a1.75 1.75 0 01-1.75 1.75H6.75A1.75 1.75 0 015 13.25V5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+  initSwipeGestures();
+}
+
+
+// ==================== Form Sheet ====================
+function openMobileAdd() {
+  mFormMode = 'add';
+  mFormType = 'account';
+  mEditId = null;
+  $('mFormTitle').textContent = '添加自动填充与密码';
+  $('mTypeSel').classList.remove('hidden');
+  $('mPwHint').classList.add('hidden');
+  resetMobileForm();
+  selMobileType('account');
+  $('mFName').focus();
+  $('sheetFormOverlay').classList.add('show');
+  $('sheetForm').classList.add('show');
+  showMockKeyboard();
+}
+
+function openMobileEdit(id) {
+  const item = mVault.find(i => i.id === id);
+  if (!item) return;
+  mFormMode = 'edit';
+  mFormType = item.type;
+  mEditId = id;
+  $('mFormTitle').textContent = item.type === 'account' ? '编辑账号密码' : '编辑常用信息';
+  $('mTypeSel').classList.add('hidden');
+
+  if (item.type === 'account') {
+    showMobileAccFields();
+    $('mFName').value = item.name;
+    $('mFUser').value = item.username;
+    $('mFPass').value = '';
+    $('mFPass').placeholder = '•••••••• (已隐藏)';
+    $('mFPass').type = 'password';
+    $('mPwHint').classList.remove('hidden');
+  } else {
+    showMobileInfoFields();
+    $('mFInfoType').value = ({phone:'手机号',id:'身份证',email:'邮箱',other:'其他'})[item.infoType] || '其他';
+    $('mFInfoType').dataset.key = item.infoType || 'other';
+    $('mFInfoName').value = item.name;
+    $('mFInfoContent').value = item.content;
+    $('mPwHint').classList.add('hidden');
+  }
+  $('sheetFormOverlay').classList.add('show');
+  $('sheetForm').classList.add('show');
+  showMockKeyboard();
+}
+
+function closeFormSheet() {
+  $('sheetFormOverlay').classList.remove('show');
+  $('sheetForm').classList.remove('show');
+  hideMockKeyboard();
+}
+
+// Mock Keyboard
+function showMockKeyboard() { $('mockKeyboard').classList.add('show'); }
+function hideMockKeyboard() { $('mockKeyboard').classList.remove('show'); }
+
+// 表单弹窗内输入框 focus/blur 控制键盘
+(function() {
+  const form = document.getElementById('sheetForm');
+  form.addEventListener('focusin', function(e) {
+    if (e.target.matches('input,textarea')) showMockKeyboard();
+  });
+  form.addEventListener('focusout', function(e) {
+    setTimeout(() => {
+      if (!form.contains(document.activeElement) || !document.activeElement.matches('input,textarea')) {
+        hideMockKeyboard();
+      }
+    }, 100);
+  });
+})();
+
+function selMobileType(t) {
+  mFormType = t;
+  document.querySelectorAll('.m-type-card').forEach(c => c.classList.toggle('active', c.dataset.type === t));
+  t === 'account' ? showMobileAccFields() : showMobileInfoFields();
+  (t === 'account' ? $('mFName') : $('mFInfoType')).focus();
+}
+
+function showMobileAccFields() { $('mAccountFields').classList.remove('hidden'); $('mInfoFields').classList.add('hidden'); }
+function showMobileInfoFields() { $('mAccountFields').classList.add('hidden'); $('mInfoFields').classList.remove('hidden'); }
+
+function resetMobileForm() {
+  $('mFName').value = '';
+  $('mFUser').value = '';
+  $('mFPass').value = '';
+  $('mFPass').placeholder = '请输入登录密码';
+  $('mFPass').type = 'password';
+  $('mFInfoType').value = '';
+  $('mFInfoType').dataset.key = '';
+  $('mFInfoName').value = '';
+  $('mFInfoContent').value = '';
+}
+
+function toggleMobilePw() {
+  const p = $('mFPass');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+function saveMobileForm() {
+  if (mFormType === 'account') {
+    const n = $('mFName').value.trim(), u = $('mFUser').value.trim(), p = $('mFPass').value;
+    if (!n || !u) { showMobileToast('请填写平台名称和登录账号', 'error'); return; }
+    if (mFormMode === 'add' && !p) { showMobileToast('请填写登录密码', 'error'); return; }
+    if (mFormMode === 'add') {
+      mVault.push({ id: String(mNid++), type: 'account', name: n, username: u, password: p, createdAt: Date.now() });
+    } else {
+      const item = mVault.find(i => i.id === mEditId);
+      if (item) { item.name = n; item.username = u; if (p) item.password = p; }
+    }
+  } else {
+    const t = $('mFInfoType').dataset.key || 'other', n = $('mFInfoName').value.trim(), c = $('mFInfoContent').value.trim();
+    if (!n || !c) { showMobileToast('请填写标签名称和信息内容', 'error'); return; }
+    if (mFormMode === 'add') {
+      mVault.push({ id: String(mNid++), type: 'info', infoType: t, name: n, content: c, createdAt: Date.now() });
+    } else {
+      const item = mVault.find(i => i.id === mEditId);
+      if (item) { item.infoType = t; item.name = n; item.content = c; }
+    }
+  }
+  const msg = mFormMode === 'add' ? '信息已加密保存' : '信息已更新';
+  closeFormSheet();
+  renderMobileList();
+  showMobileToast(msg);
+}
+
+// ==================== Delete ====================
+function closeDelSheet() {
+  $('sheetDelOverlay').classList.remove('show');
+  $('sheetDel').classList.remove('show');
+  mDelId = null;
+}
+
+function confirmMobileDel() {
+  if (!mDelId) return;
+  mVault = mVault.filter(i => i.id !== mDelId);
+  closeDelSheet();
+  renderMobileList();
+  showMobileToast('信息已删除');
+}
+
+// ==================== Copy ====================
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showMobileToast('已复制到剪贴板');
+  }).catch(() => {
+    showMobileToast('复制失败', 'error');
+  });
+}
+
+// ==================== Toast ====================
+const mToastIcons = {
+  success: '<circle cx="10" cy="10" r="9" fill="#2ba471"/><path d="M6 10.5l2.5 2.5L14 7.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  error: '<circle cx="10" cy="10" r="9" fill="#d54941"/><path d="M7 7l6 6M13 7l-6 6" stroke="white" stroke-width="1.8" stroke-linecap="round"/>',
+  info: '<circle cx="10" cy="10" r="9" fill="#0052d9"/><path d="M10 6v.5m0 3v4.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>'
+};
+let mToastTimer;
+function showMobileToast(t, type) {
+  type = type || 'success';
+  clearTimeout(mToastTimer);
+  const toast = $('mToast');
+  toast.classList.remove('m-toast--success','m-toast--error','m-toast--info');
+  toast.classList.add('m-toast--' + type);
+  $('mToastIcon').innerHTML = mToastIcons[type] || mToastIcons.success;
+  $('mToastText').textContent = t;
+  toast.classList.add('show');
+  mToastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+$('mToastClose').addEventListener('click', () => {
+  clearTimeout(mToastTimer);
+  $('mToast').classList.remove('show');
+});
+
+// ==================== iOS Swipe Gestures ====================
+let activeSwipeEl = null;
+const SWIPE_THRESHOLD = 124; // 2 circle buttons (44px) + gaps + padding
+
+function initSwipeGestures() {
+  document.querySelectorAll('.m-swipe-wrapper').forEach(wrapper => {
+    const content = wrapper.querySelector('.m-swipe-content');
+    let startX = 0, startY = 0, currentX = 0, isDragging = false, isHorizontal = null;
+
+    content.addEventListener('touchstart', e => {
+      const touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      currentX = content.getBoundingClientRect().left - wrapper.getBoundingClientRect().left;
+      if (currentX > 0) currentX = 0;
+      isDragging = true;
+      isHorizontal = null;
+      content.style.transition = 'none';
+    }, { passive: true });
+
+    content.addEventListener('touchmove', e => {
+      if (!isDragging) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      // Determine direction on first significant move
+      if (isHorizontal === null && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        isHorizontal = Math.abs(dx) > Math.abs(dy);
+      }
+      if (!isHorizontal) return;
+
+      e.preventDefault();
+
+      let newX = currentX + dx;
+      // Clamp: can't swipe right beyond 0, limit left swipe
+      if (newX > 0) newX = 0;
+      if (newX < -SWIPE_THRESHOLD - 40) newX = -SWIPE_THRESHOLD - 40;
+
+      content.style.transform = `translateX(${newX}px)`;
+    }, { passive: false });
+
+    content.addEventListener('touchend', e => {
+      if (!isDragging) return;
+      isDragging = false;
+      content.style.transition = 'transform .3s cubic-bezier(.25,.46,.45,.94)';
+
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const finalX = currentX + dx;
+
+      if (finalX < -SWIPE_THRESHOLD / 2) {
+        // Open swipe actions
+        content.style.transform = `translateX(-${SWIPE_THRESHOLD}px)`;
+        if (activeSwipeEl && activeSwipeEl !== wrapper) closeSwipe(activeSwipeEl);
+        activeSwipeEl = wrapper;
+      } else {
+        // Close swipe actions
+        content.style.transform = 'translateX(0)';
+        if (activeSwipeEl === wrapper) activeSwipeEl = null;
+      }
+    }, { passive: true });
+
+    // Prevent click when swiped
+    content.addEventListener('click', e => {
+      const rect = content.getBoundingClientRect();
+      const wrapperRect = wrapper.getBoundingClientRect();
+      if (rect.left < wrapperRect.left - 5) {
+        e.stopPropagation();
+        e.preventDefault();
+        closeSwipe(wrapper);
+      }
+    }, true);
+  });
+}
+
+function closeSwipe(wrapper) {
+  if (!wrapper) return;
+  const content = wrapper.querySelector('.m-swipe-content');
+  if (content) {
+    content.style.transition = 'transform .3s cubic-bezier(.25,.46,.45,.94)';
+    content.style.transform = 'translateX(0)';
+  }
+  if (activeSwipeEl === wrapper) activeSwipeEl = null;
+}
+
+function closeAllSwipes() {
+  if (activeSwipeEl) closeSwipe(activeSwipeEl);
+}
+
+function swipeEdit(id) {
+  closeAllSwipes();
+  setTimeout(() => openMobileEdit(id), 100);
+}
+
+function swipeDelete(id) {
+  closeAllSwipes();
+  mDelId = id;
+  setTimeout(() => {
+    $('sheetDelOverlay').classList.add('show');
+    $('sheetDel').classList.add('show');
+  }, 100);
+}
+
+// Close swipes on scroll
+document.addEventListener('DOMContentLoaded', () => {
+  const scrollEl = document.querySelector('.m-vault-scroll');
+  if (scrollEl) scrollEl.addEventListener('scroll', closeAllSwipes, { passive: true });
+});
+
+// ==================== Combo Input ====================
+(function() {
+  const input = $('mFInfoType'), dropdown = $('mComboDropdown'), arrow = $('mComboArrow');
+  const labelMap = {phone:'手机号',id:'身份证',email:'邮箱',other:'其他'};
+  const keyMap = {'手机号':'phone','身份证':'id','邮箱':'email','其他':'other'};
+  const options = dropdown.querySelectorAll('.m-combo-option');
+
+  function toggleDropdown(show) {
+    const open = show !== undefined ? show : !dropdown.classList.contains('show');
+    dropdown.classList.toggle('show', open);
+    arrow.classList.toggle('open', open);
+  }
+
+  function selectOption(opt) {
+    input.value = opt.textContent;
+    input.dataset.key = opt.dataset.value;
+    options.forEach(o => o.classList.toggle('selected', o === opt));
+    toggleDropdown(false);
+  }
+
+  arrow.addEventListener('click', e => { e.preventDefault(); toggleDropdown(); });
+
+  input.addEventListener('focus', () => {
+    options.forEach(o => o.classList.remove('hidden'));
+    toggleDropdown(true);
+  });
+
+  input.addEventListener('input', () => {
+    const v = input.value.trim();
+    input.dataset.key = keyMap[v] || 'other';
+    toggleDropdown(false);
+  });
+
+  function filterOptions(query) {
+    const q = query.trim().toLowerCase();
+    options.forEach(o => {
+      o.classList.toggle('hidden', q && !o.textContent.toLowerCase().includes(q));
+    });
+  }
+
+  dropdown.addEventListener('click', e => {
+    const opt = e.target.closest('.m-combo-option');
+    if (opt) selectOption(opt);
+  });
+
+  document.addEventListener('click', e => {
+    if (!$('mComboWrap').contains(e.target)) toggleDropdown(false);
+  });
+})();
+
+// ==================== Mobile Auth Card ====================
+(function() {
+  const accountInput = $('mAuthAccount');
+  const passwordInput = $('mAuthPassword');
+  const accountGroup = $('mAuthAccountGroup');
+  const dropdown = $('mAuthDropdown');
+  const saveRow = $('mAuthSave');
+  const authCard = $('mAuthCard');
+  const authForm = $('mAuthForm');
+  const authResult = $('mAuthResult');
+  const aiStatus = $('mAiStatus');
+
+  function renderAuthDropdown() {
+    const accountRecords = mVault.filter(r => r.type === 'account');
+    dropdown.innerHTML = accountRecords.map(item => {
+      const logo = mPlatformLogos[item.name];
+      const bg = logo ? 'transparent' : getStableBgColor(item.name);
+      const imgContent = logo
+        ? `<img src="${logo}" style="width:24px;height:24px;object-fit:contain">`
+        : `<span style="font-size:12px;font-weight:600;color:rgba(29,33,40,.85);display:flex;align-items:center;justify-content:center;width:100%;height:100%">${item.name.charAt(0).toUpperCase()}</span>`;
+      return `<div class="m-auth-option" data-username="${item.username}" data-password="${item.password}">
+        <div class="m-auth-option__icon" style="background:${bg}">${imgContent}</div>
+        <div class="m-auth-option__info">
+          <div class="m-auth-option__title">${item.name}</div>
+          <div class="m-auth-option__desc">${item.username}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    dropdown.querySelectorAll('.m-auth-option').forEach(opt => {
+      opt.addEventListener('click', e => {
+        e.stopPropagation();
+        accountInput.value = opt.dataset.username;
+        if (passwordInput && opt.dataset.password) passwordInput.value = opt.dataset.password;
+        accountGroup.classList.remove('open');
+        dropdown.classList.remove('show');
+        if (saveRow) saveRow.style.display = 'none';
+      });
+    });
+  }
+
+  renderAuthDropdown();
+
+  accountInput.addEventListener('focus', () => {
+    renderAuthDropdown();
+    accountGroup.classList.add('open');
+    dropdown.classList.add('show');
+  });
+
+  accountInput.addEventListener('input', () => {
+    accountGroup.classList.remove('open');
+    dropdown.classList.remove('show');
+    const has = accountInput.value.length > 0 || (passwordInput && passwordInput.value.length > 0);
+    if (saveRow) saveRow.style.display = has ? 'flex' : 'none';
+  });
+
+  if (passwordInput) {
+    passwordInput.addEventListener('input', () => {
+      const has = accountInput.value.length > 0 || passwordInput.value.length > 0;
+      if (saveRow) saveRow.style.display = has ? 'flex' : 'none';
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!accountGroup.contains(e.target)) {
+      accountGroup.classList.remove('open');
+      dropdown.classList.remove('show');
+    }
+  });
+
+  function showAuthResult(type) {
+    if (type === 'allow') {
+      authCard.classList.add('success');
+      $('mResultIcon').src = 'assets/CodeBubbyAssets/72_11712/1.svg';
+      $('mResultLabel').textContent = '已允许：';
+      $('mResultDesc').textContent = '您已允许此授权登录。';
+    } else {
+      authCard.classList.add('denied');
+      $('mResultIcon').src = 'assets/CodeBubbyAssets/72_11712/2.svg';
+      $('mResultLabel').textContent = '已拒绝：';
+      $('mResultDesc').textContent = '您已拒绝此授权登录。';
+    }
+    if (aiStatus) aiStatus.style.display = 'none';
+  }
+
+  $('mAuthLogin').addEventListener('click', () => showAuthResult('allow'));
+  $('mAuthAlways').addEventListener('click', () => showAuthResult('allow'));
+  $('mAuthCancel').addEventListener('click', () => showAuthResult('deny'));
+})();
+</script>
+</body>
+</html>

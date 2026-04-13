@@ -1,0 +1,29 @@
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_72_737)">
+<path d="M1.50391 2.6985C1.50391 1.70438 2.30979 0.898499 3.30391 0.898499H11.8349L16.3349 5.3985V15.2985C16.3349 16.2926 15.529 17.0985 14.5349 17.0985H3.30391C2.3098 17.0985 1.50391 16.2926 1.50391 15.2985V2.6985Z" fill="url(#paint0_linear_72_737)"/>
+<path d="M9.91038 11.4802L9.93717 11.4808C10.2133 11.4948 10.4329 11.7231 10.4329 12.0027C10.4329 12.2824 10.2133 12.5107 9.93717 12.5247L9.91038 12.5253H5.20709C4.91848 12.5253 4.68457 12.2914 4.68457 12.0027C4.68457 11.7141 4.91848 11.4802 5.20709 11.4802H9.91038Z" fill="white"/>
+<path d="M12.0006 7.62793L12.0275 7.6285C12.3037 7.6425 12.5233 7.87086 12.5233 8.15045C12.5233 8.43004 12.3037 8.65841 12.0275 8.67241L12.0006 8.67298H5.20709C4.91848 8.67298 4.68457 8.43907 4.68457 8.15045C4.68457 7.86184 4.91848 7.62793 5.20709 7.62793H12.0006Z" fill="white"/>
+<g filter="url(#filter0_d_72_737)">
+<path d="M11.9116 0.898499L16.4116 5.3985H13.7116C12.7175 5.3985 11.9116 4.59261 11.9116 3.5985V0.898499Z" fill="#EEF3F8"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_72_737" x="9.88186" y="-0.319359" width="7.74762" height="7.74762" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-0.405952" dy="0.405952"/>
+<feGaussianBlur stdDeviation="0.811905"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_72_737"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_72_737" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_72_737" x1="9.6039" y1="0.898499" x2="9.6039" y2="17.0985" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CDD9E3"/>
+<stop offset="1" stop-color="#A5B2C0"/>
+</linearGradient>
+<clipPath id="clip0_72_737">
+<rect width="18" height="18" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码与常用信息 - ToClaw AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <!-- Logo区域 -->
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo">
+                        <img src="assets/CodeBubbyAssets/1_6677/1.svg" alt="Logo" class="logo-icon">
+                        <img src="assets/CodeBubbyAssets/1_6677/2.svg" alt="ToClaw" class="logo-text">
+                    </div>
+                    <button class="collapse-btn" aria-label="折叠侧边栏">
+                        <img src="assets/CodeBubbyAssets/1_6677/3.svg" alt="">
+                    </button>
+                </div>
+            </div>
+
+            <!-- 导航菜单 -->
+            <nav class="nav-menu">
+                <button class="nav-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/4.svg" alt="" class="nav-icon">
+                    <span>新建会话</span>
+                </button>
+                <button class="nav-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/5.svg" alt="" class="nav-icon">
+                    <span>技能</span>
+                </button>
+                <button class="nav-item active">
+                    <img src="assets/CodeBubbyAssets/1_6677/6.svg" alt="" class="nav-icon">
+                    <span>定时任务</span>
+                </button>
+            </nav>
+
+            <!-- 对话历史 -->
+            <div class="chat-history">
+                <div class="history-header">所有对话</div>
+                <div class="history-list">
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                    <div class="history-item">帮我分析一下特斯拉财报数据</div>
+                </div>
+            </div>
+
+            <!-- 底部积分区域 -->
+            <div class="sidebar-footer">
+                <div class="credits-info">
+                    <img src="assets/CodeBubbyAssets/1_6677/7.svg" alt="" class="avatar">
+                    <div class="credits-text">
+                        <div class="credits-label">当前积分</div>
+                        <div class="credits-value">
+                            <img src="assets/CodeBubbyAssets/1_6677/8.svg" alt="" class="credits-icon">
+                            <span>974</span>
+                        </div>
+                    </div>
+                    <button class="buy-btn">购买</button>
+                </div>
+                <button class="settings-btn" aria-label="设置">
+                    <img src="assets/CodeBubbyAssets/1_6677/9.svg" alt="">
+                </button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部工具栏 -->
+            <header class="topbar">
+                <div class="topbar-actions">
+                    <button class="topbar-btn community-btn">
+                        <img src="assets/CodeBubbyAssets/1_6677/10.svg" alt="">
+                        <span>加入社群</span>
+                    </button>
+                    <button class="topbar-btn icon-btn">
+                        <img src="assets/CodeBubbyAssets/1_6677/11.svg" alt="">
+                    </button>
+                    <button class="topbar-btn icon-btn">
+                        <img src="assets/CodeBubbyAssets/1_6677/12.svg" alt="">
+                    </button>
+                </div>
+                <div class="window-controls">
+                    <button class="window-btn" aria-label="最小化">
+                        <img src="assets/CodeBubbyAssets/1_6677/14.svg" alt="">
+                    </button>
+                    <button class="window-btn" aria-label="最大化">
+                        <img src="assets/CodeBubbyAssets/1_6677/15.svg" alt="">
+                    </button>
+                    <button class="window-btn close-btn" aria-label="关闭">
+                        <img src="assets/CodeBubbyAssets/1_6677/16.svg" alt="">
+                    </button>
+                </div>
+            </header>
+
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <h1 class="page-title">定时任务</h1>
+            </div>
+
+            <!-- Tab切换和新建按钮 -->
+            <div class="content-header">
+                <div class="tabs">
+                    <button class="tab active">已定时</button>
+                    <button class="tab">已完成</button>
+                </div>
+                <button class="new-task-btn">
+                    <img src="assets/CodeBubbyAssets/1_6677/17.svg" alt="">
+                    <span>新建定时任务</span>
+                </button>
+            </div>
+
+            <!-- 任务卡片网格 -->
+            <div class="task-grid" id="taskGrid">
+                <!-- 任务卡片 1 - 激活状态 -->
+                <div class="task-card active">
+                    <div class="card-header">
+                        <h3 class="task-title">每天查看AI新产品</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="task-description">请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......</p>
+                    <div class="card-footer">
+                        <div class="schedule-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/25.svg" alt="">
+                            <span>每天 09:00</span>
+                        </div>
+                        <div class="device-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/26.svg" alt="">
+                            <span>办公机</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务卡片 2 -->
+                <div class="task-card">
+                    <div class="card-header">
+                        <h3 class="task-title">每天查看AI新产品</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="task-description">请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......</p>
+                    <div class="card-footer">
+                        <div class="schedule-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/28.svg" alt="">
+                            <span>每天 09:00</span>
+                        </div>
+                        <div class="device-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/29.svg" alt="">
+                            <span>办公机</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务卡片 3 -->
+                <div class="task-card">
+                    <div class="card-header">
+                        <h3 class="task-title">每天查看AI新产品</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="task-description">请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......</p>
+                    <div class="card-footer">
+                        <div class="schedule-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/19.svg" alt="">
+                            <span>每天 09:00</span>
+                        </div>
+                        <div class="device-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/20.svg" alt="">
+                            <span>办公机</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务卡片 4 -->
+                <div class="task-card">
+                    <div class="card-header">
+                        <h3 class="task-title">每天查看AI新产品</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p class="task-description">请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......</p>
+                    <div class="card-footer">
+                        <div class="schedule-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/22.svg" alt="">
+                            <span>每天 09:00</span>
+                        </div>
+                        <div class="device-info">
+                            <img src="assets/CodeBubbyAssets/1_6677/23.svg" alt="">
+                            <span>办公机</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天界面 (默认隐藏) -->
+            <div class="chat-view" id="chatView" style="display: none;">
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 用户消息: 图片附件 -->
+                    <div class="message-group user">
+                        <div class="user-avatar">
+                            <img src="assets/CodeBubbyAssets/1_6677/7.svg" alt="User">
+                        </div>
+                        <div class="message-content">
+                            <div class="attachment-card">
+                                <img src="assets/CodeBubbyAssets/1_6297/39.png" alt="Attachment" class="attachment-img">
+                            </div>
+                            <div class="message-bubble">
+                                帮我美化这个 PPT
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI 消息 -->
+                    <div class="message-group ai">
+                        <div class="ai-avatar">
+                            <img src="assets/CodeBubbyAssets/1_6677/1.svg" alt="AI">
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                收到！我将为您美化这份 PPT，保持内容不变，并采用现代简约且富有科技感的风格进行排版优化。我先查看一下文件内容。
+                            </div>
+                            
+                            <!-- 授权请求卡片 -->
+                            <div class="auth-card">
+                                <div class="auth-header">
+                                    任务暂停：检测到页面存在密码输入框。为了保护您的隐私，我需要您的授权才能继续。
+                                </div>
+                                <div class="auth-form">
+                                    <div class="auth-input-group auth-combo-wrapper" id="authAccountWrapper">
+                                        <input type="text" placeholder="请输入登陆账号" class="auth-input" id="authAccountInput">
+                                        <img src="assets/CodeBubbyAssets/1_6557/2.svg" alt="" class="combo-arrow" id="authAccountArrow">
+                                        <div class="auth-combo-dropdown" id="authAccountDropdown">
+                                            <div class="auth-combo-option" data-value="zzz1234556" data-password="password123">
+                                                <div class="option-icon-wrap">
+                                                    <img src="assets/CodeBubbyAssets/216_3497/1.svg" alt="" class="option-icon">
+                                                </div>
+                                                <div class="option-content">
+                                                    <div class="option-title">微信</div>
+                                                    <div class="option-desc">zzz1234556</div>
+                                                </div>
+                                            </div>
+                                            <div class="auth-combo-option" data-value="12345678@qq.com" data-password="user8888">
+                                                <div class="option-icon-wrap">
+                                                    <img src="assets/CodeBubbyAssets/216_3497/2.svg" alt="" class="option-icon">
+                                                </div>
+                                                <div class="option-content">
+                                                    <div class="option-title">QQ</div>
+                                                    <div class="option-desc">12345678@qq.com</div>
+                                                </div>
+                                            </div>
+                                            <div class="auth-combo-option" data-value="zzz1234556" data-password="discord_pass">
+                                                <div class="option-icon-wrap">
+                                                    <img src="assets/CodeBubbyAssets/216_3497/3.svg" alt="" class="option-icon">
+                                                </div>
+                                                <div class="option-content">
+                                                    <div class="option-title">微信</div>
+                                                    <div class="option-desc">zzz1234556</div>
+                                                </div>
+                                            </div>
+                                            <div class="auth-combo-option" data-value="一个简单的项目" data-password="weibo_pass">
+                                                <div class="option-icon-wrap">
+                                                    <img src="assets/CodeBubbyAssets/216_3497/4.svg" alt="" class="option-icon">
+                                                </div>
+                                                <div class="option-content">
+                                                    <div class="option-title">微博</div>
+                                                    <div class="option-desc">一个简单的项目</div>
+                                                </div>
+                                            </div>
+                                            <div class="auth-combo-option" data-value="12345678@gmail" data-password="admin_secure">
+                                                <div class="option-icon-wrap">
+                                                    <img src="assets/CodeBubbyAssets/252_222/1.svg" alt="" class="option-icon">
+                                                </div>
+                                                <div class="option-content">
+                                                    <div class="option-title">Discard</div>
+                                                    <div class="option-desc">12345678@gmail</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="auth-input-group">
+                                        <input type="password" placeholder="请输入登陆密码" class="auth-input" id="authPasswordInput">
+                                    </div>
+                                    <div class="auth-save-local" id="authSaveLocal" style="display: none;">
+                                        <input type="checkbox" id="saveLocalCheckbox" checked>
+                                        <label for="saveLocalCheckbox">加密保存至本地电脑</label>
+                                    </div>
+                                    <div class="auth-buttons">
+                                        <button class="auth-btn tertiary" id="authCancelBtn">取消</button>
+                                        <button class="auth-btn secondary" id="authAlwaysBtn">始终允许</button>
+                                        <button class="auth-btn primary" id="authLoginBtn">授权登陆（176秒）</button>
+                                    </div>
+                                </div>
+                                <div class="auth-result" id="authResult" style="display: none;">
+                                    <div class="result-status">
+                                        <img src="assets/CodeBubbyAssets/72_11712/1.svg" alt="" class="result-icon" id="resultIcon">
+                                        <div class="result-text">
+                                            <span class="result-label" id="resultLabel">已允许：</span>
+                                            <span class="result-desc" id="resultDesc">您已允许此授权登录。</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 提示文本 -->
+                            <div class="ai-status">
+                                <img src="assets/CodeBubbyAssets/1_6297/26.svg" alt="" class="status-icon">
+                                <span>ToClaw 将在你回复后继续工作</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部输入区域 -->
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <!-- 文件标签栏 -->
+                        <div class="file-tags">
+                            <div class="file-tag">
+                                <img src="assets/CodeBubbyAssets/1_6297/27.svg" alt="">
+                                <span>Market Research.pptx</span>
+                            </div>
+                            <div class="file-tag">
+                                <img src="assets/CodeBubbyAssets/1_6297/28.svg" alt="">
+                                <span>Market ResearchMarket...</span>
+                            </div>
+                            <div class="file-tag highlighted">
+                                <img src="assets/CodeBubbyAssets/1_6297/29.svg" alt="">
+                                <span>Market Research.pptx</span>
+                            </div>
+                            <div class="file-tag">
+                                <div class="tag-icon-wrap">
+                                    <img src="assets/CodeBubbyAssets/1_6297/30.svg" alt="">
+                                </div>
+                                <span>Market Research.pptx</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 文本输入 -->
+                        <div class="text-input-area">
+                            <textarea placeholder="问：您希望解决什么类型的问题？答：数据/分析" rows="1"></textarea>
+                        </div>
+
+                        <!-- 底部工具栏 -->
+                        <div class="input-toolbar">
+                            <div class="toolbar-left">
+                                <button class="tool-btn local-btn">
+                                    <img src="assets/CodeBubbyAssets/1_6297/31.svg" alt="">
+                                    <span>本地</span>
+                                </button>
+                                <div class="tool-icons">
+                                    <button class="icon-tool"><img src="assets/CodeBubbyAssets/1_6297/32.svg" alt=""></button>
+                                    <button class="icon-tool"><img src="assets/CodeBubbyAssets/1_6297/33.svg" alt=""></button>
+                                    <button class="icon-tool"><img src="assets/CodeBubbyAssets/1_6297/34.svg" alt=""></button>
+                                    <div class="tool-dropdown">
+                                        <button class="icon-tool"><img src="assets/CodeBubbyAssets/1_6297/35.svg" alt=""></button>
+                                        <img src="assets/CodeBubbyAssets/1_6297/36.svg" alt="" class="dropdown-arrow">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="toolbar-right">
+                                <button class="tool-btn icon-only"><img src="assets/CodeBubbyAssets/1_6297/37.svg" alt=""></button>
+                                <button class="send-btn"><img src="assets/CodeBubbyAssets/1_6297/38.svg" alt=""></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-gen-notice">内容由AI生成, 仅供参考</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 设置面板（浮层） -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="panel-header">
+                <div class="panel-credits">
+                    <div class="panel-credits-label">当前积分</div>
+                    <div class="panel-credits-value">
+                        <img src="assets/CodeBubbyAssets/1_6677/30.svg" alt="">
+                        <span>974</span>
+                    </div>
+                </div>
+                <button class="panel-buy-btn">购买</button>
+            </div>
+            <div class="panel-menu">
+                <button class="panel-menu-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/31.svg" alt="">
+                    <span>基础设置</span>
+                </button>
+                <button class="panel-menu-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/32.svg" alt="">
+                    <span>记忆与个性</span>
+                </button>
+                <button class="panel-menu-item" id="autoFillBtn">
+                    <img src="assets/CodeBubbyAssets/1_6677/33.svg" alt="">
+                    <span>自动填充与密码</span>
+                </button>
+                <button class="panel-menu-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/34.svg" alt="">
+                    <span>IM 机器人接入</span>
+                </button>
+                <div class="panel-menu-item language-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/35.svg" alt="">
+                    <span>语言 / Language</span>
+                    <div class="language-switch">
+                        <button class="lang-btn active">中</button>
+                        <button class="lang-btn">EN</button>
+                    </div>
+                </div>
+                <button class="panel-menu-item">
+                    <img src="assets/CodeBubbyAssets/1_6677/36.svg" alt="">
+                    <span>关于ToClaw AI</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 新增/编辑信息弹窗 -->
+        <div class="edit-overlay" id="editOverlay">
+            <div class="edit-modal">
+                <button class="edit-close" id="editCloseBtn" aria-label="关闭">
+                    <img src="assets/CodeBubbyAssets/1_6557/1.svg" alt="">
+                </button>
+                <div class="edit-header">
+                    <div class="edit-header-content">
+                        <h2 class="edit-title">新增自动填充与密码</h2>
+                        <p class="edit-subtitle">添加的信息将用于 AI 在自动执行任务时为您<span class="subtitle-highlight">自动代填</span>，且仅加密保存在您的本地电脑</p>
+                    </div>
+                </div>
+                <div class="edit-tabs">
+                    <button class="edit-tab active" data-tab="account">账号与密码</button>
+                    <button class="edit-tab" data-tab="single">单条信息</button>
+                </div>
+                <!-- 账号与密码表单 -->
+                <div class="edit-form" id="accountForm">
+                    <div class="form-field">
+                        <label class="form-label">平台名称</label>
+                        <div class="form-input-wrapper">
+                            <input type="text" class="form-input" placeholder="输入平台名称" id="platformName">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">登陆账号</label>
+                        <div class="form-input-wrapper">
+                            <input type="text" class="form-input" placeholder="输入账号" id="loginAccount">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label">登陆密码</label>
+                        <div class="form-input-wrapper">
+                            <input type="password" class="form-input" placeholder="••••••••" id="loginPassword">
+                        </div>
+                    </div>
+                </div>
+                <!-- 单条信息表单 -->
+                <div class="edit-form edit-form-single" id="singleForm">
+                    <div class="form-field form-field-type">
+                        <label class="form-label">信息类型</label>
+                        <div class="form-combo-wrapper" id="infoTypeWrapper">
+                            <input type="text" class="form-input form-combo-input" placeholder="输入平台名称" id="infoType" autocomplete="off">
+                            <img src="assets/CodeBubbyAssets/1_6557/2.svg" alt="" class="combo-arrow">
+                            <!-- 自定义下拉选项 -->
+                            <div class="combo-dropdown" id="infoTypeDropdown">
+                                <div class="combo-option" data-value="手机号码">手机号码</div>
+                                <div class="combo-option" data-value="邮箱">邮箱</div>
+                                <div class="combo-option" data-value="身份证">身份证</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-field form-field-label">
+                        <label class="form-label">标签名称</label>
+                        <div class="form-input-wrapper">
+                            <input type="text" class="form-input" placeholder="输入账号" id="labelName">
+                        </div>
+                    </div>
+                    <div class="form-field form-field-content">
+                        <label class="form-label">信息内容</label>
+                        <div class="form-input-wrapper">
+                            <input type="text" class="form-input" placeholder="请输入" id="infoContent">
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-actions">
+                    <button class="edit-btn cancel-btn" id="editCancel">取消</button>
+                    <button class="edit-btn submit-btn" id="editSubmit">加密保存</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 删除确认弹窗 -->
+        <div class="confirm-overlay" id="confirmOverlay">
+            <div class="confirm-dialog">
+                <div class="confirm-header">
+                    <div class="confirm-icon">
+                        <img src="assets/CodeBubbyAssets/1_6743/1.svg" alt="">
+                    </div>
+                    <span class="confirm-title">是否删除此信息</span>
+                    <button class="confirm-close" id="confirmCloseBtn" aria-label="关闭">
+                        <img src="assets/CodeBubbyAssets/1_6743/2.svg" alt="">
+                    </button>
+                </div>
+                <div class="confirm-message">删除后系统将彻底删除不保留任何数据</div>
+                <div class="confirm-actions">
+                    <button class="confirm-btn cancel-btn" id="confirmCancel">取消</button>
+                    <button class="confirm-btn confirm-delete-btn" id="confirmDelete">删除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 自动填充与密码弹窗 -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="autofill-modal" id="autofillModal">
+                <!-- 头部 -->
+                <div class="autofill-header">
+                    <div class="autofill-header-left">
+                        <img src="assets/CodeBubbyAssets/1_6616/1.svg" alt="" class="autofill-icon">
+                        <h2 class="autofill-title">自动填充与密码</h2>
+                    </div>
+                    <button class="autofill-close" id="modalClose" aria-label="关闭">
+                        <img src="assets/CodeBubbyAssets/1_6616/2.svg" alt="">
+                    </button>
+                </div>
+
+                <!-- 内容区 -->
+                <div class="autofill-content">
+                    <!-- Tab切换 -->
+                    <div class="autofill-tabs">
+                        <button class="autofill-tab active" data-filter="all">全部</button>
+                        <button class="autofill-tab" data-filter="account">账号密码</button>
+                        <button class="autofill-tab" data-filter="single">手机/邮箱/其他信息</button>
+                    </div>
+
+                    <!-- 统计和添加按钮 -->
+                    <div class="autofill-toolbar">
+                        <span class="autofill-count">已保存4条信息，本地硬件级加密储存</span>
+                        <button class="add-info-btn">
+                            <img src="assets/CodeBubbyAssets/1_6616/4.svg" alt="">
+                            <span>添加</span>
+                        </button>
+                    </div>
+
+                    <!-- 密码列表 -->
+                    <div class="password-list-wrapper">
+                        <div class="pw-thead" id="passwordListHeader">
+                            <!-- 动态渲染表头 -->
+                        </div>
+                        <div class="password-list" id="passwordList">
+                            <!-- 动态渲染表体 -->
+                        </div>
+                    </div>
+
+                    <!-- 隐私提示 -->
+                    <div class="privacy-notice">
+                        <img src="assets/CodeBubbyAssets/1_6628/1.svg" alt="" class="notice-icon">
+                        <p class="notice-text">ToClaw本地隐私保护原则，您的所有敏感信息均存储在本地设备，采用硬件级加密技术，不会上传至云端或任何服务器。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

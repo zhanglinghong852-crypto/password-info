@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "title": "密码与常用信息 - ToClaw AI",
+    "lang": "zh-CN",
+    "charset": "UTF-8",
+    "viewport": "width=device-width, initial-scale=1.0"
+  },
+  "sidebar": {
+    "logo": {
+      "icon": "assets/CodeBubbyAssets/1_6677/1.svg",
+      "text": "assets/CodeBubbyAssets/1_6677/2.svg"
+    },
+    "navigation": [
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/4.svg",
+        "label": "新建会话",
+        "active": false
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/5.svg",
+        "label": "技能",
+        "active": false
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/6.svg",
+        "label": "定时任务",
+        "active": true
+      }
+    ],
+    "chatHistory": {
+      "header": "所有对话",
+      "items": [
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据",
+        "帮我分析一下特斯拉财报数据"
+      ]
+    },
+    "footer": {
+      "avatar": "assets/CodeBubbyAssets/1_6677/7.svg",
+      "credits": {
+        "label": "当前积分",
+        "icon": "assets/CodeBubbyAssets/1_6677/8.svg",
+        "value": 974
+      }
+    }
+  },
+  "mainContent": {
+    "topbar": {
+      "actions": [
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/10.svg",
+          "label": "加入社群"
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/11.svg"
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/12.svg"
+        }
+      ],
+      "windowControls": [
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/14.svg",
+          "label": "最小化"
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/15.svg",
+          "label": "最大化"
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6677/16.svg",
+          "label": "关闭",
+          "className": "close-btn"
+        }
+      ]
+    },
+    "pageTitle": "定时任务",
+    "contentHeader": {
+      "tabs": [
+        { "label": "已定时", "active": true },
+        { "label": "已完成", "active": false }
+      ],
+      "newTaskButton": {
+        "icon": "assets/CodeBubbyAssets/1_6677/17.svg",
+        "label": "新建定时任务"
+      }
+    },
+    "taskGrid": [
+      {
+        "title": "每天查看AI新产品",
+        "active": true,
+        "enabled": true,
+        "description": "请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......",
+        "schedule": {
+          "icon": "assets/CodeBubbyAssets/1_6677/25.svg",
+          "text": "每天 09:00"
+        },
+        "device": {
+          "icon": "assets/CodeBubbyAssets/1_6677/26.svg",
+          "text": "办公机"
+        }
+      },
+      {
+        "title": "每天查看AI新产品",
+        "active": false,
+        "enabled": true,
+        "description": "请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......",
+        "schedule": {
+          "icon": "assets/CodeBubbyAssets/1_6677/28.svg",
+          "text": "每天 09:00"
+        },
+        "device": {
+          "icon": "assets/CodeBubbyAssets/1_6677/29.svg",
+          "text": "办公机"
+        }
+      },
+      {
+        "title": "每天查看AI新产品",
+        "active": false,
+        "enabled": true,
+        "description": "请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......",
+        "schedule": {
+          "icon": "assets/CodeBubbyAssets/1_6677/19.svg",
+          "text": "每天 09:00"
+        },
+        "device": {
+          "icon": "assets/CodeBubbyAssets/1_6677/20.svg",
+          "text": "办公机"
+        }
+      },
+      {
+        "title": "每天查看AI新产品",
+        "active": false,
+        "enabled": true,
+        "description": "请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品相关新闻资讯，请搜索最新的AI新产品请搜索最新的AI新产品......",
+        "schedule": {
+          "icon": "assets/CodeBubbyAssets/1_6677/22.svg",
+          "text": "每天 09:00"
+        },
+        "device": {
+          "icon": "assets/CodeBubbyAssets/1_6677/23.svg",
+          "text": "办公机"
+        }
+      }
+    ]
+  },
+  "chatView": {
+    "visible": false,
+    "messages": [
+      {
+        "type": "user",
+        "avatar": "assets/CodeBubbyAssets/1_6677/7.svg",
+        "attachment": {
+          "type": "image",
+          "src": "assets/CodeBubbyAssets/1_6297/39.png"
+        },
+        "text": "帮我美化这个 PPT"
+      },
+      {
+        "type": "ai",
+        "avatar": "assets/CodeBubbyAssets/1_6677/1.svg",
+        "text": "收到！我将为您美化这份 PPT，保持内容不变，并采用现代简约且富有科技感的风格进行排版优化。我先查看一下文件内容。",
+        "authCard": {
+          "header": "任务暂停：检测到页面存在密码输入框。为了保护您的隐私，我需要您的授权才能继续。",
+          "accountOptions": [
+            {
+              "icon": "assets/CodeBubbyAssets/216_3497/1.svg",
+              "platform": "微信",
+              "account": "zzz1234556",
+              "password": "password123"
+            },
+            {
+              "icon": "assets/CodeBubbyAssets/216_3497/2.svg",
+              "platform": "QQ",
+              "account": "12345678@qq.com",
+              "password": "user8888"
+            },
+            {
+              "icon": "assets/CodeBubbyAssets/216_3497/3.svg",
+              "platform": "微信",
+              "account": "zzz1234556",
+              "password": "discord_pass"
+            },
+            {
+              "icon": "assets/CodeBubbyAssets/216_3497/4.svg",
+              "platform": "微博",
+              "account": "一个简单的项目",
+              "password": "weibo_pass"
+            },
+            {
+              "icon": "assets/CodeBubbyAssets/252_222/1.svg",
+              "platform": "Discard",
+              "account": "12345678@gmail",
+              "password": "admin_secure"
+            }
+          ],
+          "buttons": [
+            { "label": "取消", "type": "tertiary" },
+            { "label": "始终允许", "type": "secondary" },
+            { "label": "授权登陆（176秒）", "type": "primary" }
+          ]
+        },
+        "status": {
+          "icon": "assets/CodeBubbyAssets/1_6297/26.svg",
+          "text": "ToClaw 将在你回复后继续工作"
+        }
+      }
+    ],
+    "inputArea": {
+      "fileTags": [
+        {
+          "icon": "assets/CodeBubbyAssets/1_6297/27.svg",
+          "name": "Market Research.pptx"
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6297/28.svg",
+          "name": "Market ResearchMarket..."
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6297/29.svg",
+          "name": "Market Research.pptx",
+          "highlighted": true
+        },
+        {
+          "icon": "assets/CodeBubbyAssets/1_6297/30.svg",
+          "name": "Market Research.pptx"
+        }
+      ],
+      "placeholder": "问：您希望解决什么类型的问题？答：数据/分析",
+      "toolbar": {
+        "left": {
+          "localBtn": {
+            "icon": "assets/CodeBubbyAssets/1_6297/31.svg",
+            "label": "本地"
+          },
+          "toolIcons": [
+            "assets/CodeBubbyAssets/1_6297/32.svg",
+            "assets/CodeBubbyAssets/1_6297/33.svg",
+            "assets/CodeBubbyAssets/1_6297/34.svg",
+            "assets/CodeBubbyAssets/1_6297/35.svg"
+          ]
+        },
+        "right": {
+          "toolBtn": "assets/CodeBubbyAssets/1_6297/37.svg",
+          "sendBtn": "assets/CodeBubbyAssets/1_6297/38.svg"
+        }
+      },
+      "aiGenNotice": "内容由AI生成, 仅供参考"
+    }
+  },
+  "settingsPanel": {
+    "credits": {
+      "label": "当前积分",
+      "icon": "assets/CodeBubbyAssets/1_6677/30.svg",
+      "value": 974
+    },
+    "menuItems": [
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/31.svg",
+        "label": "基础设置"
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/32.svg",
+        "label": "记忆与个性"
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/33.svg",
+        "label": "自动填充与密码",
+        "id": "autoFillBtn"
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/34.svg",
+        "label": "IM 机器人接入"
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/35.svg",
+        "label": "语言 / Language",
+        "languageSwitch": {
+          "options": [
+            { "label": "中", "active": true },
+            { "label": "EN", "active": false }
+          ]
+        }
+      },
+      {
+        "icon": "assets/CodeBubbyAssets/1_6677/36.svg",
+        "label": "关于ToClaw AI"
+      }
+    ]
+  },
+  "editModal": {
+    "title": "新增自动填充与密码",
+    "subtitle": "添加的信息将用于 AI 在自动执行任务时为您自动代填，且仅加密保存在您的本地电脑",
+    "tabs": [
+      { "label": "账号与密码", "active": true, "id": "account" },
+      { "label": "单条信息", "active": false, "id": "single" }
+    ],
+    "accountForm": {
+      "fields": [
+        { "label": "平台名称", "placeholder": "输入平台名称", "id": "platformName", "type": "text" },
+        { "label": "登陆账号", "placeholder": "输入账号", "id": "loginAccount", "type": "text" },
+        { "label": "登陆密码", "placeholder": "••••••••", "id": "loginPassword", "type": "password" }
+      ]
+    },
+    "singleForm": {
+      "fields": [
+        {
+          "label": "信息类型",
+          "id": "infoType",
+          "type": "combo",
+          "options": ["手机号码", "邮箱", "身份证"]
+        },
+        { "label": "标签名称", "placeholder": "输入账号", "id": "labelName", "type": "text" },
+        { "label": "信息内容", "placeholder": "请输入", "id": "infoContent", "type": "text" }
+      ]
+    },
+    "actions": [
+      { "label": "取消", "id": "editCancel" },
+      { "label": "加密保存", "id": "editSubmit" }
+    ]
+  },
+  "confirmDialog": {
+    "icon": "assets/CodeBubbyAssets/1_6743/1.svg",
+    "title": "是否删除此信息",
+    "message": "删除后系统将彻底删除不保留任何数据",
+    "actions": [
+      { "label": "取消", "id": "confirmCancel" },
+      { "label": "删除", "id": "confirmDelete", "className": "confirm-delete-btn" }
+    ]
+  },
+  "autofillModal": {
+    "header": {
+      "icon": "assets/CodeBubbyAssets/1_6616/1.svg",
+      "title": "自动填充与密码",
+      "closeIcon": "assets/CodeBubbyAssets/1_6616/2.svg"
+    },
+    "tabs": [
+      { "label": "全部", "filter": "all", "active": true },
+      { "label": "账号密码", "filter": "account", "active": false },
+      { "label": "手机/邮箱/其他信息", "filter": "single", "active": false }
+    ],
+    "toolbar": {
+      "count": "已保存4条信息，本地硬件级加密储存",
+      "addButton": {
+        "icon": "assets/CodeBubbyAssets/1_6616/4.svg",
+        "label": "添加"
+      }
+    },
+    "privacyNotice": {
+      "icon": "assets/CodeBubbyAssets/1_6628/1.svg",
+      "text": "ToClaw本地隐私保护原则，您的所有敏感信息均存储在本地设备，采用硬件级加密技术，不会上传至云端或任何服务器。"
+    }
+  },
+  "assets": {
+    "styles": "styles.css",
+    "script": "script.js"
+  }
+}
